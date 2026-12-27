@@ -8,7 +8,10 @@ Miễn phí cho cá nhân. PowerShell, bấm **Yes** khi Windows hỏi quyền:
 powershell -ExecutionPolicy Bypass -File infra\onprem\vmware\Install-Workstation.ps1
 ```
 Script tải bộ cài, kiểm tra MD5 và chữ ký Broadcom rồi mới cài. Nếu báo cần khởi động lại: khởi động lại rồi chạy lại lệnh.
-Cài tay: tải từ https://support.broadcom.com (cần tài khoản).
+Nếu tải lỗi (archive.org đôi khi không vào được): chạy lại lệnh, script tải tiếp phần còn thiếu.
+Vẫn không được: tạo tài khoản miễn phí ở https://support.broadcom.com, tải `VMware-Workstation-Full-26H2-25993741.exe`, đặt vào thư mục `Downloads\vmware-installer` rồi chạy lại lệnh.
+
+Bộ cài VMware và file Ubuntu (`Downloads\ubuntu-cloud`) không nằm trong repo vì quá nặng; các script tự tải về.
 
 ## 2. Chọn ổ đĩa
 Mặc định VM nằm ở `D:\VMs\ticketrush-lab`. Không có ổ D: sửa `VmRoot` trong `infra/onprem/vmware/lab.psd1`.

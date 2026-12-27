@@ -24,7 +24,12 @@ $url = 'https://archive.org/download/vmwareworkstationarchive/26H2/VMware-Workst
 if (-not (Test-Path $Installer)) {
     New-Item -ItemType Directory -Force -Path (Split-Path $Installer) | Out-Null
     Write-Host "Downloading $url"
-    & curl.exe -L --ssl-revoke-best-effort --retry 5 -C - -o $Installer $url
+    # The archive is sometimes unreachable: retry, and continue a partial file on the next run.
+    & curl.exe -fL --ssl-revoke-best-effort --retry 10 --retry-all-errors --retry-delay 5 -C - -o "$Installer.part" $url
+    if ($LASTEXITCODE -ne 0) {
+        throw "Download failed (curl exit $LASTEXITCODE). Run this script again to continue, or download $(Split-Path $Installer -Leaf) from https://support.broadcom.com (free account) and save it as $Installer"
+    }
+    Move-Item "$Installer.part" $Installer
 }
 
 $md5 = (Get-FileHash $Installer -Algorithm MD5).Hash.ToLower()
