@@ -1,0 +1,23 @@
+/* Design tokens: change the look here, not in component files. */
+:root {
+  --color-bg: #0b0d17;
+  --color-surface: #141827;
+  --color-surface-2: #1c2135;
+  --color-border: #2a3050;
+  --color-text: #e8eaf6;
+  --color-muted: #8b90b0;
+  --color-primary: #8b5cf6;
+  --color-primary-2: #ec4899;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+
+  --gradient-primary: linear-gradient(135deg, var(--color-primary), var(--color-primary-2));
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --transition: 160ms ease;
+}

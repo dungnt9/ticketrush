@@ -1,0 +1,10 @@
+# Resolved to the latest versions compatible with the controller at build time;
+# the exact versions used are listed in docs/learn/M1-docker-compose-jenkins.md.
+configuration-as-code
+job-dsl
+workflow-aggregator
+workflow-multibranch
+git
+credentials-binding
+timestamper
+pipeline-stage-view

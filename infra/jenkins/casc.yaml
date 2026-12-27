@@ -1,0 +1,42 @@
+# Jenkins Configuration as Code: no clicking in the UI, the whole controller is in Git.
+jenkins:
+  systemMessage: "TicketRush CI (configured as code: infra/jenkins/casc.yaml)"
+  numExecutors: 2
+  labelString: "docker"          # the Jenkinsfile asks for agent { label 'docker' }
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          password: "${JENKINS_ADMIN_PASSWORD}"   # from infra/jenkins/.env (git-ignored)
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  globalNodeProperties:
+    - envVars:
+        env:
+          # Containers started by the pipeline run on the dind host, reachable as "docker".
+          - key: PUBLISH_HOST
+            value: docker
+
+unclassified:
+  location:
+    url: http://localhost:8081/
+
+jobs:
+  - script: |
+      multibranchPipelineJob('ticketrush') {
+        displayName('TicketRush')
+        branchSources {
+          git {
+            id('ticketrush-github')
+            remote('https://github.com/dungnt9/ticketrush.git')
+          }
+        }
+        orphanedItemStrategy {
+          discardOldItems { numToKeep(5) }
+        }
+        triggers {
+          periodicFolderTrigger { interval('5m') }   // poll: a laptop cannot receive GitHub webhooks
+        }
+      }

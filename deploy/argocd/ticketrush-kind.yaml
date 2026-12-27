@@ -1,0 +1,29 @@
+# ArgoCD Application: keeps namespace `ticketrush` identical to Git (main branch).
+# Apply once: kubectl apply -n argocd -f deploy/argocd/ticketrush-kind.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ticketrush-kind
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io   # deleting the Application also deletes its resources
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/dungnt9/ticketrush.git
+    targetRevision: main
+    path: deploy/helm/ticketrush
+    helm:
+      releaseName: ticketrush
+      valueFiles:
+        - values.yaml
+        - values-kind.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ticketrush
+  syncPolicy:
+    automated:
+      prune: true      # resource removed from Git => removed from cluster
+      selfHeal: true   # manual `kubectl edit` drift => reverted to Git
+    syncOptions:
+      - CreateNamespace=true

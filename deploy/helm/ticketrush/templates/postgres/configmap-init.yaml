@@ -1,0 +1,14 @@
+{{- if .Values.postgres.enabled }}
+# Schema + seed data. The postgres image runs files in /docker-entrypoint-initdb.d
+# only once, when the data volume is empty.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  labels:
+    {{- include "ticketrush.labels" . | nindent 4 }}
+    {{- include "ticketrush.selectorLabels" (dict "component" "postgres") | nindent 4 }}
+data:
+  init.sql: |-
+    {{- .Files.Get "files/init.sql" | nindent 4 }}
+{{- end }}

@@ -1,0 +1,51 @@
+time="2026-12-26T17:09:16+07:00" level=warning msg="Insufficient VUs, reached 300 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=flash_sale
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:events}
+    ✗ 'p(95)<800' p(95)=2.34s
+
+    http_req_duration{name:reserve}
+    ✗ 'p(95)<800' p(95)=2.07s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 56490   209.22102/s
+    checks_succeeded...: 100.00% 56490 out of 56490
+    checks_failed......: 0.00%   0 out of 56490
+
+    ✓ events 200
+    ✓ seats 200
+    ✓ reserve 200 or 409
+
+    CUSTOM
+    seats_conflict.................: 18630  68.999604/s
+    seats_sold.....................: 200    0.740736/s
+
+    HTTP
+    http_req_duration..............: avg=321.91ms min=0s      med=6.53ms  max=12.59s p(90)=1.14s p(95)=2.17s
+      { expected_response:true }...: avg=321.91ms min=0s      med=6.53ms  max=12.59s p(90)=1.14s p(95)=2.17s
+      { name:events }..............: avg=347.82ms min=509.9µs med=6.84ms  max=12.59s p(90)=1.25s p(95)=2.34s
+      { name:reserve }.............: avg=308.07ms min=0s      med=6.49ms  max=9.49s  p(90)=1.09s p(95)=2.07s
+    http_req_failed................: 0.00%  0 out of 56490
+    http_reqs......................: 56490  209.22102/s
+
+    EXECUTION
+    dropped_iterations.............: 2469   9.144392/s
+    iteration_duration.............: avg=966.73ms min=4.33ms  med=20.05ms max=16.7s  p(90)=3.91s p(95)=6.19s
+    iterations.....................: 18830  69.74034/s
+    vus............................: 0      min=0          max=300
+    vus_max........................: 300    min=50         max=300
+
+    NETWORK
+    data_received..................: 96 MB  355 kB/s
+    data_sent......................: 7.1 MB 26 kB/s
+
+
+
+time="2026-12-26T17:11:59+07:00" level=error msg="thresholds on metrics 'http_req_duration{name:events}, http_req_duration{name:reserve}' have been crossed"

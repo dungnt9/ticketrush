@@ -1,0 +1,28 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ticketrush
+  labels:
+    {{- include "ticketrush.labels" . | nindent 4 }}
+  annotations:
+    # Chaos test M8: ingress-nginx talks to pod IPs directly. Default connect timeout is 5s,
+    # so a pod on a dead node stalls each request 5s before the retry to a live pod.
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "1"
+    nginx.ingress.kubernetes.io/proxy-next-upstream: "error timeout"
+    nginx.ingress.kubernetes.io/proxy-next-upstream-tries: "3"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          # Everything goes to the frontend; its nginx forwards /api to booking-api.
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  name: http
+{{- end }}

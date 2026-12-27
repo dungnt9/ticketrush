@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: booking-api
+  labels:
+    {{- include "ticketrush.labels" . | nindent 4 }}
+    {{- include "ticketrush.selectorLabels" (dict "component" "booking-api") | nindent 4 }}
+spec:
+  # Voluntary disruptions (kubectl drain, node upgrades) may not evict the last API pod.
+  minAvailable: 1
+  selector:
+    matchLabels:
+      {{- include "ticketrush.selectorLabels" (dict "component" "booking-api") | nindent 6 }}

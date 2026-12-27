@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Reproducible local Kubernetes lab: kind cluster + ingress-nginx + TicketRush (Helm).
+# Requirements: docker, kind, kubectl, helm, openssl.   Teardown: kind delete cluster --name ticketrush
+set -euo pipefail
+cd "$(dirname "$0")/.."
+CLUSTER=ticketrush
+NS=ticketrush
+
+step() { echo; echo "==> $*"; }
+
+step "1. Cluster (1 control-plane + 2 workers)"
+if ! kind get clusters | grep -qx "$CLUSTER"; then
+  kind create cluster --config infra/kind/cluster.yaml
+fi
+kubectl wait --for=condition=Ready node --all --timeout=180s
+
+step "2. ingress-nginx"
+kubectl apply -f https://kind.sigs.k8s.io/examples/ingress/deploy-ingress-nginx.yaml
+# The kind manifest does not pin the controller to the node that has the host port
+# mapping (8090->80). Pin it to the control-plane (label ingress-ready=true).
+kubectl -n ingress-nginx patch deploy ingress-nginx-controller --type=strategic -p \
+  '{"spec":{"template":{"spec":{"nodeSelector":{"ingress-ready":"true","kubernetes.io/os":"linux"},
+    "tolerations":[{"key":"node-role.kubernetes.io/control-plane","operator":"Exists","effect":"NoSchedule"}]}}}}'
+kubectl -n ingress-nginx rollout status deploy/ingress-nginx-controller --timeout=300s
+
+step "3. metrics-server (CPU/memory metrics for kubectl top and HPA)"
+helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/ >/dev/null
+helm repo update metrics-server >/dev/null
+# kind kubelets use self-signed serving certificates, so TLS verification is skipped (lab only).
+helm upgrade --install metrics-server metrics-server/metrics-server -n kube-system \
+  --set 'args={--kubelet-insecure-tls}' --wait --timeout 5m
+
+step "4. Build images and load them into the cluster nodes (no registry needed)"
+# Same tag as values-kind.yaml, so a new machine also has the image that Helm and Argo CD ask for.
+VALUES=deploy/helm/ticketrush/values-kind.yaml
+TAG="$(grep -m1 'tag:' "$VALUES" | awk '{print $2}')"
+for app in booking-api frontend; do
+  docker image inspect "ticketrush/$app:$TAG" >/dev/null 2>&1 || docker build -t "ticketrush/$app:$TAG" "app/$app"
+done
+kind load docker-image "ticketrush/booking-api:$TAG" "ticketrush/frontend:$TAG" --name "$CLUSTER"
+
+step "5. Namespace + DB secret (generated, never stored in Git)"
+kubectl create namespace "$NS" --dry-run=client -o yaml | kubectl apply -f -
+if ! kubectl -n "$NS" get secret ticketrush-db >/dev/null 2>&1; then
+  kubectl -n "$NS" create secret generic ticketrush-db \
+    --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+fi
+
+step "6. Helm install/upgrade (with values-kind.yaml)"
+if kubectl -n argocd get application ticketrush-kind >/dev/null 2>&1; then
+  echo "    Argo CD manages the release, skipping Helm"
+else
+  # ServiceMonitor/PrometheusRule exist only after the monitoring stack is installed (lesson M5).
+  MONITORING=false
+  kubectl get crd servicemonitors.monitoring.coreos.com >/dev/null 2>&1 && MONITORING=true
+  helm upgrade --install ticketrush deploy/helm/ticketrush -n "$NS" \
+    -f "$VALUES" --set monitoring.enabled="$MONITORING" --wait --timeout 5m
+fi
+kubectl -n "$NS" get pods -o wide
+
+step "Done: http://ticketrush.localtest.me:8090"
+echo "Tests: bash scripts/smoke-test.sh http://ticketrush.localtest.me:8090"
+echo "       bash scripts/k8s-zero-downtime-test.sh"

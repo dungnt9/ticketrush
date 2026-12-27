@@ -1,0 +1,12 @@
+t(s) ok failed event
+0 50 0 baseline
+24 - - node ticketrush-worker2 stopped
+24 36 14
+95 50 0
+125 - - node ticketrush-worker2 started
+125 47 3
+163 50 0
+190 50 0
+210 50 0
+234 50 0
+249 50 0

@@ -1,0 +1,49 @@
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:events}
+    ✓ 'p(95)<800' p(95)=383.6ms
+
+    http_req_duration{name:reserve}
+    ✓ 'p(95)<800' p(95)=327.77ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 63264   234.305935/s
+    checks_succeeded...: 100.00% 63264 out of 63264
+    checks_failed......: 0.00%   0 out of 63264
+
+    ✓ events 200
+    ✓ seats 200
+    ✓ reserve 200 or 409
+
+    CUSTOM
+    seats_conflict.................: 20888  77.361254/s
+    seats_sold.....................: 200    0.740724/s
+
+    HTTP
+    http_req_duration..............: avg=65.9ms   min=0s      med=5.96ms  max=2.81s p(90)=177.52ms p(95)=373.36ms
+      { expected_response:true }...: avg=65.9ms   min=0s      med=5.96ms  max=2.81s p(90)=177.52ms p(95)=373.36ms
+      { name:events }..............: avg=65.96ms  min=508.7µs med=4.99ms  max=2.76s p(90)=176.72ms p(95)=383.6ms 
+      { name:reserve }.............: avg=60ms     min=0s      med=6.65ms  max=2.6s  p(90)=156.05ms p(95)=327.77ms
+    http_req_failed................: 0.00%  0 out of 63264
+    http_reqs......................: 63264  234.305935/s
+
+    EXECUTION
+    dropped_iterations.............: 211    0.781464/s
+    iteration_duration.............: avg=199.04ms min=3.44ms  med=18.39ms max=4.69s p(90)=586.51ms p(95)=1.08s   
+    iterations.....................: 21088  78.101978/s
+    vus............................: 0      min=0          max=220
+    vus_max........................: 229    min=50         max=229
+
+    NETWORK
+    data_received..................: 107 MB 398 kB/s
+    data_sent......................: 8.0 MB 30 kB/s
+
+
+

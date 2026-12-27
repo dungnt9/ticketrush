@@ -1,0 +1,94 @@
+# kube-prometheus-stack (Prometheus Operator + Prometheus + Alertmanager + Grafana
+# + node-exporter + kube-state-metrics), sized for a 16 GB laptop lab.
+#
+# Install:
+#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+#   helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+#     -n monitoring --create-namespace -f deploy/monitoring/kube-prometheus-stack-values.yaml
+
+# kind does not expose these control-plane components to scrapers; keep the targets list clean.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    # Pick up ServiceMonitors / PrometheusRules from ANY namespace and ANY Helm release
+    # (by default only those labelled with this release are selected).
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi
+      limits:
+        memory: 1Gi
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+  # Telegram receiver is configured in alertmanager-telegram.yaml (optional, needs a bot token).
+
+grafana:
+  # Pinned to the 12.4 line: Grafana 13.4 (chart default) never opened port 3000 on kind
+  # within 10 min (unified-storage migrations at 2-4 CPU). See M5 incident log.
+  image:
+    tag: 12.4.18
+  # Grafana 13 downloads "preinstalled" plugins (advisor, lokiexplore, ...) on every start;
+  # on kind that burned >3 CPU per pod and the liveness probe killed it. Not needed here.
+  env:
+    GF_PLUGINS_PREINSTALL_DISABLED: "true"
+  # Recreate: two Grafana pods starting together on a laptop starve each other.
+  deploymentStrategy:
+    type: Recreate
+  # Grafana 13 runs storage migrations on first start (~3 min on kind); the chart default
+  # liveness (60s) killed it mid-migration. Give it time before liveness kicks in.
+  livenessProbe:
+    httpGet:
+      path: /api/health
+      port: 3000
+    initialDelaySeconds: 300
+    timeoutSeconds: 30
+    failureThreshold: 10
+  # Admin password comes from a Secret created outside Git (see docs/learn/M5-observability.md).
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  # Load dashboards from ConfigMaps labelled grafana_dashboard=1 in any namespace
+  # (the TicketRush Helm chart ships one).
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi

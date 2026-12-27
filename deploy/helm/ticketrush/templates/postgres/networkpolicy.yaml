@@ -1,0 +1,24 @@
+{{- if and .Values.postgres.enabled .Values.networkPolicy.enabled }}
+# Same idea as the separate "backend" Docker network in docker-compose:
+# only booking-api pods may open connections to the database.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-allow-booking-api
+  labels:
+    {{- include "ticketrush.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "ticketrush.selectorLabels" (dict "component" "postgres") | nindent 6 }}
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "ticketrush.selectorLabels" (dict "component" "booking-api") | nindent 14 }}
+      ports:
+        - port: 5432
+          protocol: TCP
+{{- end }}

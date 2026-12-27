@@ -1,0 +1,49 @@
+# Local environment. Secrets come from .env (git-ignored) — see .env.example
+name: ticketrush
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ticketrush
+      POSTGRES_USER: ticketrush
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/helm/ticketrush/files/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticketrush -d ticketrush"]
+      interval: 5s
+      retries: 10
+    networks: [backend]          # DB is NOT reachable from the frontend network
+
+  booking-api:
+    build: ./app/booking-api
+    image: ticketrush/booking-api:${IMAGE_TAG:-local}
+    environment:
+      DB_CONNECTION: "Host=postgres;Database=ticketrush;Username=ticketrush;Password=${POSTGRES_PASSWORD};Maximum Pool Size=50"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/readyz"]
+      interval: 10s
+      retries: 5
+    networks: [backend, frontend]
+
+  frontend:
+    build: ./app/frontend
+    image: ticketrush/frontend:${IMAGE_TAG:-local}
+    ports:
+      - "${FRONTEND_PORT:-8088}:8080"
+    depends_on:
+      booking-api:
+        condition: service_healthy
+    networks: [frontend]
+
+networks:
+  frontend:
+  backend:
+
+volumes:
+  pgdata:

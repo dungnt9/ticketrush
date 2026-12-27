@@ -1,0 +1,14 @@
+.env
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+*.tfstate
+*.tfstate.*
+.terraform/
+*.pem
+kubeconfig*
+*.tfvars
+!*.tfvars.example
+compose.log
+kubeconfig-onprem

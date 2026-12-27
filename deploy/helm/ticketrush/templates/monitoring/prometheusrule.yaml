@@ -1,0 +1,50 @@
+{{- if .Values.monitoring.enabled }}
+# Alerts are symptom-based (what users feel): service down, errors, latency, DB not ready.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ticketrush-alerts
+  labels:
+    {{- include "ticketrush.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: ticketrush.rules
+      rules:
+        - alert: BookingApiDown
+          expr: sum(up{namespace="{{ .Release.Namespace }}", service="booking-api"}) == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "booking-api has no scrapeable pods"
+            description: "Prometheus cannot reach any booking-api pod for 1 minute."
+        - alert: BookingApiHigh5xxRate
+          expr: |
+            sum(rate(http_requests_received_total{namespace="{{ .Release.Namespace }}", code=~"5.."}[5m]))
+              / sum(rate(http_requests_received_total{namespace="{{ .Release.Namespace }}"}[5m])) > 0.05
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "booking-api 5xx ratio above 5%"
+            description: "{{ "{{" }} $value | humanizePercentage {{ "}}" }} of requests fail."
+        - alert: BookingApiHighLatencyP95
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le) (rate(http_request_duration_seconds_bucket{namespace="{{ .Release.Namespace }}"}[5m]))) > 0.8
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "booking-api p95 latency above 800ms"
+            description: "p95 is {{ "{{" }} $value | humanizeDuration {{ "}}" }} (SLO from load test M4)."
+        - alert: PostgresNotReady
+          expr: |
+            kube_statefulset_status_replicas_ready{namespace="{{ .Release.Namespace }}", statefulset="postgres"} < 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Postgres has no ready replica"
+            description: "Bookings will fail: booking-api /readyz depends on the database."
+{{- end }}

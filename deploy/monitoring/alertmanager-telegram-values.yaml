@@ -1,0 +1,26 @@
+# Used only by scripts/setup-telegram-alerts.sh (needs the alertmanager-telegram Secret).
+alertmanager:
+  alertmanagerSpec:
+    # Mounted at /etc/alertmanager/secrets/alertmanager-telegram/
+    secrets:
+      - alertmanager-telegram
+  config:
+    route:
+      receiver: "null"
+      group_by: ["alertname", "namespace"]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      routes:
+        - receiver: "null"
+          matchers: ['alertname = "Watchdog"']
+        - receiver: telegram
+          matchers: ['severity =~ "warning|critical"']
+    receivers:
+      - name: "null"
+      - name: telegram
+        telegram_configs:
+          - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot-token
+            chat_id: 0          # replaced by the script in a temp copy
+            parse_mode: HTML
+            send_resolved: true

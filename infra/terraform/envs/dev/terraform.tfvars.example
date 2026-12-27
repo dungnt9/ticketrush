@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+budget_alert_email = "you@example.com"
+cluster_admin_cidrs = ["203.0.113.7/32"] # your public IP: curl -s https://checkip.amazonaws.com
+
+# Optional overrides
+# node_capacity_type = "ON_DEMAND"
+# db_multi_az        = true
+# monthly_budget_usd = 30

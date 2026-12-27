@@ -1,0 +1,13 @@
+{{- if .Values.monitoring.enabled }}
+# The Grafana sidecar loads every ConfigMap labelled grafana_dashboard=1.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ticketrush-dashboard
+  labels:
+    {{- include "ticketrush.labels" . | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  ticketrush.json: |-
+    {{- .Files.Get "files/dashboard.json" | nindent 4 }}
+{{- end }}

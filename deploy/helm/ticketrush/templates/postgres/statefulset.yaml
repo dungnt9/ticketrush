@@ -1,0 +1,114 @@
+{{- if .Values.postgres.enabled }}
+{{- $component := dict "component" "postgres" -}}
+# Lab-only database. A StatefulSet gives the pod a stable name (postgres-0) and its own
+# PersistentVolumeClaim, so data survives restarts and rescheduling.
+# On AWS the chart is installed with postgres.enabled=false and points to RDS instead.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels:
+    {{- include "ticketrush.labels" . | nindent 4 }}
+    {{- include "ticketrush.selectorLabels" $component | nindent 4 }}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "ticketrush.selectorLabels" $component | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        # Velero (M8): copying data files of a running database can capture a torn state.
+        # Before volumes are copied, write a consistent logical dump to the "backup" emptyDir.
+        # kind PVs are hostPath, which Velero fs-backup skips; the emptyDir is always copied.
+        # Restore: docs/runbooks/restore-database.md
+        # Opt-in: copy only this volume. Pods without it get no Velero restore-wait init container
+        # (that container runs as non-numeric user "cnb" and breaks runAsNonRoot pods; M8 incident).
+        backup.velero.io/backup-volumes: backup
+        pre.hook.backup.velero.io/container: postgres
+        pre.hook.backup.velero.io/command: >-
+          ["/bin/sh", "-c", "pg_dump -U {{ .Values.database.user }} -d {{ .Values.database.name }} -Fc -f /backup/ticketrush.dump"]
+        pre.hook.backup.velero.io/timeout: 2m
+      labels:
+        {{- include "ticketrush.selectorLabels" $component | nindent 8 }}
+    spec:
+      securityContext:
+        # Start as the image's "postgres" user (uid/gid 70) instead of root + gosu (Trivy KSV-0118).
+        runAsUser: 70
+        runAsGroup: 70
+        runAsNonRoot: true
+        fsGroup: 70   # group ownership of the volume, so uid 70 can write to it
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image }}
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+          env:
+            - name: POSTGRES_DB
+              value: {{ .Values.database.name | quote }}
+            - name: POSTGRES_USER
+              value: {{ .Values.database.user | quote }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.dbSecretName }}
+                  key: POSTGRES_PASSWORD
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -U {{ .Values.database.user }} -d {{ .Values.database.name }}
+            periodSeconds: 5
+            # Default timeout is 1s: too strict under CPU contention (see M4 load test).
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            # Unix socket and temp files: the only writable paths besides the data volume.
+            - name: run
+              mountPath: /var/run/postgresql
+            - name: tmp
+              mountPath: /tmp
+            - name: backup
+              mountPath: /backup
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          resources:
+            {{- toYaml .Values.postgres.resources | nindent 12 }}
+          securityContext:
+            {{- include "ticketrush.containerSecurityContext" . | nindent 12 }}
+      volumes:
+        - name: backup
+          emptyDir:
+            sizeLimit: 256Mi
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: init-scripts
+          configMap:
+            name: postgres-init
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        {{- with .Values.postgres.storageClassName }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.postgres.storage }}
+{{- end }}

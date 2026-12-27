@@ -1,0 +1,122 @@
+.seat-map {
+  padding: 28px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+}
+
+.stage {
+  margin: 0 auto 28px;
+  max-width: 70%;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--color-muted);
+  border-radius: 50% 50% 8px 8px / 30px 30px 8px 8px;
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.35), rgba(139, 92, 246, 0.05));
+}
+
+.seat-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: max-content;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seat-row__label {
+  width: 20px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.seat {
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  font-size: 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 8px 8px 4px 4px;
+  transition: transform var(--transition), background var(--transition);
+}
+
+.seat--available {
+  cursor: pointer;
+  background: var(--color-surface-2);
+  border-color: var(--color-border);
+}
+
+.seat--available:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+.seat--selected {
+  cursor: pointer;
+  background: var(--gradient-primary);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.6);
+}
+
+.seat--reserved {
+  position: relative;
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: repeating-linear-gradient(45deg, #2a2f45, #2a2f45 4px, #232740 4px, #232740 8px);
+  color: transparent;
+}
+
+.seat--sample {
+  display: inline-block;
+  width: 18px;
+  height: 16px;
+  vertical-align: middle;
+}
+
+.seat-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.seat-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Phones: 10 seats + 2 row labels must fit in ~330px without horizontal scrolling. */
+@media (max-width: 520px) {
+  .seat-map { padding: 20px 12px; }
+  .seat-row { gap: 4px; }
+  .seat-row__label { width: 14px; font-size: 0.7rem; }
+  .seat { width: 24px; height: 24px; font-size: 0.65rem; border-radius: 6px 6px 3px 3px; }
+  .stage { max-width: 90%; }
+}
+
+/* A small cross makes "sold" readable without relying on color alone. */
+.seat--reserved::after {
+  content: '×';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}

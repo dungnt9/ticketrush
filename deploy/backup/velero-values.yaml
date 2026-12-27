@@ -1,0 +1,44 @@
+# Velero chart 12.2.6 (Velero 1.18.2). Compatibility: plugin-for-aws v1.14.x <-> Velero v1.18.x.
+initContainers:
+  - name: velero-plugin-for-aws
+    image: velero/velero-plugin-for-aws:v1.14.5
+    volumeMounts:
+      - mountPath: /target
+        name: plugins
+
+configuration:
+  backupStorageLocation:
+    - name: default
+      provider: aws
+      bucket: velero
+      config:
+        region: us-east-1          # required by the S3 SDK; SeaweedFS ignores it
+        s3ForcePathStyle: "true"
+        s3Url: http://seaweedfs.backup-storage.svc:8333
+  # kind local-path PVs are hostPath: no snapshots and no fs-backup. Postgres writes a pg_dump
+  # into an emptyDir that is copied with kopia via node-agent.
+  # Opt-in per pod (annotation backup.velero.io/backup-volumes), not every volume.
+  defaultVolumesToFsBackup: false
+  uploaderType: kopia
+
+snapshotsEnabled: false
+deployNodeAgent: true
+
+# Secret with key "cloud" (AWS credentials-file format), created by scripts/backup-up.sh.
+credentials:
+  useSecret: true
+  existingSecret: velero-s3
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+nodeAgent:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 1Gi

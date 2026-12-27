@@ -1,0 +1,36 @@
+{{- if .Values.bookingApi.hpa.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: booking-api
+  labels:
+    {{- include "ticketrush.labels" . | nindent 4 }}
+    {{- include "ticketrush.selectorLabels" (dict "component" "booking-api") | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: booking-api
+  minReplicas: {{ .Values.bookingApi.hpa.minReplicas }}
+  maxReplicas: {{ .Values.bookingApi.hpa.maxReplicas }}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Percent
+          value: 100        # may double the pod count
+          periodSeconds: 15
+    scaleDown:
+      stabilizationWindowSeconds: {{ .Values.bookingApi.hpa.scaleDownStabilizationSeconds }}
+      policies:
+        - type: Pods
+          value: 1          # remove at most one pod per minute
+          periodSeconds: 60
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.bookingApi.hpa.targetCPUUtilizationPercentage }}
+{{- end }}

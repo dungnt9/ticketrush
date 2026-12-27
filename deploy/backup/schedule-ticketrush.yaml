@@ -1,0 +1,13 @@
+# Nightly backup of the app namespace, kept 7 days. Apply after Velero is installed.
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: ticketrush-daily
+  namespace: velero
+spec:
+  schedule: "0 19 * * *"     # 02:00 Asia/Ho_Chi_Minh (cron runs in UTC)
+  template:
+    includedNamespaces:
+      - ticketrush
+    defaultVolumesToFsBackup: false   # postgres opts in its "backup" volume
+    ttl: 168h0m0s

@@ -1,0 +1,17 @@
+# Accepted findings. Each entry needs a reason; review them when the context changes.
+
+# Bootstrap state bucket uses SSE-S3 (AES256), not a customer-managed KMS key:
+# a CMK costs $1/month + API calls and adds key-policy management for a single-user lab.
+AVD-AWS-0132
+AWS-0132
+
+# EKS public endpoint stays on so kubectl works from a laptop without a VPN/bastion,
+# but it is limited to var.cluster_admin_cidrs (AWS-0041 fixed). Private endpoint is on too.
+AVD-AWS-0040
+AWS-0040
+
+# Node security group egress 0.0.0.0/0 (from terraform-aws-modules/eks): nodes pull images
+# from ECR/Docker Hub and call AWS APIs through the NAT gateway. Locking this down needs
+# VPC endpoints (~$7/month each) — a production step, not a lab one.
+AVD-AWS-0104
+AWS-0104

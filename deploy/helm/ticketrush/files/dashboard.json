@@ -1,0 +1,42 @@
+{
+  "title": "TicketRush",
+  "uid": "ticketrush",
+  "schemaVersion": 39,
+  "time": { "from": "now-30m", "to": "now" },
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Requests per second by status code",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "sum by (code) (rate(http_requests_received_total{service=\"booking-api\"}[1m]))", "legendFormat": "{{code}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Latency p95 (seconds)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum by (le, endpoint) (rate(http_request_duration_seconds_bucket{service=\"booking-api\"}[1m])))", "legendFormat": "{{endpoint}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Seat reservations by result",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "sum by (result) (rate(ticketrush_reservations_total[1m]))", "legendFormat": "{{result}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Ready pods",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "kube_deployment_status_replicas_ready{namespace=\"ticketrush\"}", "legendFormat": "{{deployment}}" },
+        { "expr": "kube_statefulset_status_replicas_ready{namespace=\"ticketrush\"}", "legendFormat": "{{statefulset}}" }
+      ]
+    }
+  ]
+}

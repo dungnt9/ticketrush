@@ -1,0 +1,39 @@
+#cloud-config
+# Rendered per node by New-LabVms.ps1. Never write a placeholder name in a comment: it is replaced there too,
+# and the multi-line hosts block would break the YAML.
+hostname: __HOSTNAME__
+fqdn: __HOSTNAME__.lab
+manage_etc_hosts: false
+
+users:
+  - name: __ADMIN_USER__
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL     # lab only: key-only SSH, no password exists
+    lock_passwd: true
+    ssh_authorized_keys:
+      - __SSH_PUBLIC_KEY__
+
+ssh_pwauth: false
+disable_root: true
+
+# Grow the root partition to the enlarged virtual disk.
+growpart:
+  mode: auto
+  devices: ["/"]
+
+package_update: true
+packages:
+  - open-vm-tools          # VMware guest tools: clean shutdown, IP reporting to vmrun
+
+write_files:
+  - path: /etc/hosts
+    permissions: "0644"
+    content: |
+      127.0.0.1 localhost
+      __HOSTS__
+
+runcmd:
+  - [systemctl, enable, --now, open-vm-tools]
+
+final_message: "cloud-init done on __HOSTNAME__ after $UPTIME s"

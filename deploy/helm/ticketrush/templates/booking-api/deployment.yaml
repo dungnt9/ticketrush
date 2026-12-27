@@ -1,0 +1,103 @@
+{{- $component := dict "component" "booking-api" -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-api
+  labels:
+    {{- include "ticketrush.labels" . | nindent 4 }}
+    {{- include "ticketrush.selectorLabels" $component | nindent 4 }}
+spec:
+  {{- if not .Values.bookingApi.hpa.enabled }}
+  # When HPA is enabled it owns the replica count; setting it here would fight the HPA.
+  replicas: {{ .Values.bookingApi.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      {{- include "ticketrush.selectorLabels" $component | nindent 6 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Never go below the desired capacity during a deploy: start a new pod first,
+      # remove an old one only after the new one is Ready.
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        {{- include "ticketrush.selectorLabels" $component | nindent 8 }}
+      annotations:
+        # Env vars are read only at container start, so a ConfigMap change must restart pods.
+        # Changing this hash triggers a normal rolling update.
+        checksum/config: {{ include (print $.Template.BasePath "/booking-api/configmap.yaml") . | sha256sum }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      securityContext:
+        {{- include "ticketrush.podSecurityContext" . | nindent 8 }}
+      # Spread replicas over different nodes: losing one worker must not take the API down.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "ticketrush.selectorLabels" $component | nindent 14 }}
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: booking-api
+          image: "{{ .Values.bookingApi.image.repository }}:{{ .Values.bookingApi.image.tag }}"
+          imagePullPolicy: {{ .Values.bookingApi.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: booking-api-config
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.dbSecretName }}
+                  key: POSTGRES_PASSWORD
+            # $(VAR) is Kubernetes dependent env var expansion: the variables must be
+            # defined earlier in this list or in envFrom.
+            - name: DB_CONNECTION
+              value: "Host=$(DB_HOST);Database=$(DB_NAME);Username=$(DB_USER);Password=$(POSTGRES_PASSWORD);Maximum Pool Size=$(DB_MAX_POOL)"
+          readinessProbe:
+            # Checks the database: the pod receives traffic only when it can serve it.
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3     # default 1s flapped under load (M4)
+            failureThreshold: 3
+          livenessProbe:
+            # Does NOT check the database: restarting the API cannot fix a database outage.
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              # Give the Ingress controller and kube-proxy time to remove this endpoint
+              # before the process starts shutting down.
+              sleep:
+                seconds: 5
+          resources:
+            {{- toYaml .Values.bookingApi.resources | nindent 12 }}
+          securityContext:
+            {{- include "ticketrush.containerSecurityContext" . | nindent 12 }}
+          volumeMounts:
+            # .NET writes temp files and diagnostics IPC sockets to /tmp.
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

@@ -1,0 +1,87 @@
+# Default values = local kind lab. Override per environment with -f values-<env>.yaml
+
+# Secret holding the DB password (key: POSTGRES_PASSWORD). Created OUTSIDE the chart
+# so no password is ever stored in Git or in Helm values:
+#   kubectl -n ticketrush create secret generic ticketrush-db --from-literal=POSTGRES_PASSWORD=$(openssl rand -hex 16)
+# On AWS (M6) this secret will be synced from AWS Secrets Manager instead.
+dbSecretName: ticketrush-db
+
+database:
+  host: postgres          # Service name of in-cluster Postgres; RDS endpoint on AWS
+  name: ticketrush
+  user: ticketrush
+  # Connections per API pod. Worst case = maxPoolSize x hpa.maxReplicas must stay below
+  # PostgreSQL max_connections (default 100, a few are reserved for superuser/maintenance).
+  # 15 x 6 = 90.
+  maxPoolSize: 15
+
+bookingApi:
+  image:
+    repository: ticketrush/booking-api
+    tag: local
+    pullPolicy: IfNotPresent
+  replicas: 2
+  # Cache the event list (available-seat counts) for N seconds; 0 disables. Reservations
+  # are never cached. See app/booking-api/Data/CachedEventRepository.cs.
+  eventsCacheSeconds: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  # Requires metrics-server in the cluster (kubectl top pods must work).
+  # CPU utilization is measured against resources.requests.cpu, not limits.
+  hpa:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+    # Scale up fast (flash sale), scale down slowly (avoid flapping when traffic dips).
+    scaleDownStabilizationSeconds: 120
+
+frontend:
+  image:
+    repository: ticketrush/frontend
+    tag: local
+    pullPolicy: IfNotPresent
+  replicas: 2
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 200m
+      memory: 64Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  host: ticketrush.localtest.me   # *.localtest.me resolves to 127.0.0.1 — no hosts-file edit needed
+
+# In-cluster PostgreSQL for the lab only. On AWS use RDS: postgres.enabled=false
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+  storage: 1Gi
+  storageClassName: ""    # "" = cluster default (kind: local-path; EKS: gp3)
+  # Load test M4: with a 100m request the database was starved by API pods under load,
+  # pg_isready timed out and the whole API dropped out of the Service (cascading failure).
+  # The request is what the scheduler guarantees under contention — size it for peak.
+  resources:
+    requests:
+      cpu: 500m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+
+networkPolicy:
+  enabled: true
+
+# M5: needs kube-prometheus-stack CRDs (ServiceMonitor, PrometheusRule) in the cluster.
+monitoring:
+  enabled: false
+  prometheusNamespace: monitoring
+  scrapeInterval: 15s

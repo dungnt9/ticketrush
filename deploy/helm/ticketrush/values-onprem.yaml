@@ -1,0 +1,10 @@
+# Environment: on-prem kubeadm lab (infra/onprem). Deployed by infra/onprem/deploy-app.sh,
+# which copies these image tags from the local Docker daemon into the nodes (no registry).
+bookingApi:
+  image:
+    tag: 4cef100
+
+frontend:
+  image:
+    tag: 4cef100
+# ingress.host is set by deploy-app.sh from the VMware subnet.
