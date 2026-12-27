@@ -112,10 +112,10 @@ kubectl -n ticketrush exec postgres-0 -c postgres -- psql -U ticketrush -d ticke
 **State: done and tested on 2026-12-27.** The 3 VMs exist in `D:\VMs\ticketrush-lab`, powered off, with the cluster and the app installed. K8s v1.38.0, containerd 2.2.1, Calico v3.33.1.
 - How to run it, results and incidents: `docs/learn/M9-kubeadm-onprem.md`. Scripts: `infra/onprem/README.md`.
 - Limits: one control plane, one Postgres replica on node-local storage. Monitoring, Argo CD, Velero and HPA run on kind only.
-- `New-LabVms.ps1` was run end to end before `rtc.diffFromUTC` was added; that line was then applied to the existing VMs and tested by a full stop and start.
+- `New-LabVms.ps1`, `bootstrap-cluster.sh` and `deploy-app.sh` were run again from zero (new VMs) on 2026-12-27; see 6.2.
 
 ### 6.2 Other open items
-- **Blank-machine test** (the repo must always be enough for a newcomer with nothing installed). Steps 01-02 of `docs/setup/` were run from a clean clone on 2026-12-27. **Not run yet after the last script changes:** step 03 on a new kind cluster and step 04 from zero (new VMs). They need about 6 GB of free RAM, so run them when the ClinicUp lab is off; use another cluster name and other host ports to keep the current one.
+- **Blank-machine test** (the repo must always be enough for a newcomer with nothing installed): done on 2026-12-27 from a clean clone. Steps 01-02: smoke test PASS. Step 03 on a new kind cluster: smoke test PASS, rollout 271 requests with 0 failed, Grafana and Prometheus up, Argo CD Synced/Healthy, data kept. Step 04 with new VMs, including the Ubuntu download: 28 min, smoke test PASS, rollout 332 requests with 0 failed; after a full stop and start the app was back in 49 s with its data. **Not tested:** installing the tools and VMware on an empty Windows. The kind node image, the build cache and the app images were already on the host, so a first run takes longer. To repeat, use another cluster name, other host ports and another `VmRoot`; run it when the ClinicUp lab is off (about 6 GB of RAM).
 - Jenkins: done. Trigger a build with POST `/job/ticketrush/job/main/buildWithParameters?PUSH_IMAGES=false` (plain `/build` returns 400). On slow internet, preload images into dind: `docker save <img> | docker exec -i jenkins-docker-1 docker load`.
 - Telegram alerts: optional; `scripts/setup-telegram-alerts.sh` needs a bot token.
 - AWS `terraform apply`: on hold (cost).

@@ -27,6 +27,6 @@ Mạng máy ảo (VMnet8) được tự đọc, không cần cấu hình.
 ## 4. Tắt và bật lại
 ```bash
 powershell -ExecutionPolicy Bypass -File infra/onprem/vmware/Stop-LabVms.ps1
-powershell -ExecutionPolicy Bypass -File infra/onprem/vmware/New-LabVms.ps1   # app lên lại sau khoảng 4 phút
+powershell -ExecutionPolicy Bypass -File infra/onprem/vmware/New-LabVms.ps1   # app tự lên lại sau 1-4 phút
 ```
 Dùng chung máy với dự án ClinicUp: mỗi lúc chỉ bật một lab. Giải thích từng bước: [M9](../learn/M9-kubeadm-onprem.md).
