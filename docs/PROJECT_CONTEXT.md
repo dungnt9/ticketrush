@@ -104,7 +104,7 @@ kubectl -n ticketrush exec postgres-0 -c postgres -- psql -U ticketrush -d ticke
 
 ### 6.1 On-prem kubeadm lab on VMware (AWS stays on hold)
 **Shared with ClinicUp.** The `../clinicup` project uses the same VMware Workstation and the same NAT network (VMnet8). Rules:
-- **Install VMware once, with ClinicUp's script**: `../clinicup/scripts/workstation/install-vmware.ps1` (see `../clinicup/docs/PROJECT_CONTEXT.md` 4.1). It also pins VMnet8 to `192.168.77.0/24`. Do **not** run this repo's `infra/onprem/vmware/Install-Workstation.ps1` as well; it is kept only as a fallback.
+- **Install VMware once, with ClinicUp's script**: `../clinicup/scripts/workstation/install-vmware.ps1` (see `../clinicup/docs/setup/02-vmware.md`). It also pins VMnet8 to `192.168.77.0/24`. Do **not** run this repo's `infra/onprem/vmware/Install-Workstation.ps1` as well; it is kept only as a fallback.
 - **IP plan on VMnet8**: ClinicUp owns `.10–.32` (VIP .10, lb .11/.12, app .21/.22, db .31/.32). TicketRush uses **`.41–.43`** (`vmware/lab.psd1`).
 - **RAM**: the host has 16 GB. ClinicUp needs ~6.5 GB and TicketRush ~6 GB: **run one lab at a time**. Docker Desktop can stay on if the kind cluster is stopped (`docker stop ticketrush-worker ticketrush-worker2 ticketrush-control-plane`; `docker start` brings it back).
 - Never touch `D:\VMs\clinicup` (its VMs are linked clones of `template`).
@@ -122,7 +122,7 @@ kubectl -n ticketrush exec postgres-0 -c postgres -- psql -U ticketrush -d ticke
 - Out of scope on purpose: section 9.
 
 ### 6.3 Related work outside this repo
-- `../clinicup` (https://github.com/dungnt9/clinicup): second portfolio project. It shares the VMware lab (6.1).
+- `../clinicup` (https://github.com/dungnt9/clinic-booking-ha): second portfolio project. It shares the VMware lab (6.1).
 
 ## 7. Key decisions and why
 | Decision | Reason |
