@@ -1,4 +1,5 @@
 # Local Jenkins: controller + Docker-in-Docker daemon.
+#   docker compose -f infra/registry/docker-compose.yml up -d   (first: it creates the shared network)
 #   cp infra/jenkins/.env.example infra/jenkins/.env   (set a password)
 #   docker compose -f infra/jenkins/docker-compose.yml up -d --build
 #   open http://localhost:8081
@@ -9,6 +10,7 @@ name: jenkins
 services:
   docker:
     image: docker:29.10.2-dind
+    command: ["--insecure-registry=registry:5000"]   # local registry without TLS
     privileged: true            # required by dind; lab only, never on a shared host
     environment:
       DOCKER_TLS_CERTDIR: /certs
@@ -16,7 +18,7 @@ services:
       - docker-certs:/certs/client
       - jenkins-home:/var/jenkins_home
       - dind-data:/var/lib/docker   # image/layer cache survives restarts
-    networks: [jenkins]
+    networks: [jenkins, registry]
 
   jenkins:
     build: .
@@ -41,3 +43,6 @@ volumes:
 
 networks:
   jenkins:
+  registry:
+    name: ticketrush-registry
+    external: true

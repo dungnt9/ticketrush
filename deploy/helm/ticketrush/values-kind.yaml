@@ -1,14 +1,16 @@
 # Environment: local kind cluster, deployed by Argo CD (deploy/argocd/ticketrush-kind.yaml).
-# The CI step (scripts/release-kind.sh, later Jenkins) only changes the image tags below
-# and commits — Argo CD notices the commit and rolls the cluster forward.
+# Images come from the local registry (infra/registry), where Jenkins pushes what passed CI.
+# scripts/release-kind.sh changes only the image tags below and commits; Argo CD deploys the commit.
 bookingApi:
   image:
+    repository: localhost:5001/ticketrush/booking-api
     tag: 4cef100
   hpa:
     enabled: true    # metrics-server is installed by scripts/kind-up.sh
 
 frontend:
   image:
+    repository: localhost:5001/ticketrush/frontend
     tag: 4cef100
 
 monitoring:

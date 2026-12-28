@@ -1,7 +1,7 @@
 // TicketRush CI pipeline: lint -> secret scan -> IaC scan -> build -> image scan -> integration test -> push
-// Agent requirements: Docker + docker compose plugin, curl, bash.
-// Credentials (Jenkins > Manage Credentials), never hardcoded:
-//   - 'registry-creds'  : Username/Password for the image registry (Docker Hub for now, ECR later)
+// Only images that passed every stage reach the registry, and scripts/release-kind.sh can only
+// deploy images from that registry. Jenkins needs no access to the cluster or to Git.
+// Agent requirements: Docker + docker compose plugin, curl, bash. REGISTRY comes from casc.yaml.
 pipeline {
     agent { label 'docker' }
 
@@ -12,12 +12,7 @@ pipeline {
         buildDiscarder(logRotator(numToKeepStr: '20'))
     }
 
-    parameters {
-        booleanParam(name: 'PUSH_IMAGES', defaultValue: false, description: 'Push images to registry (main branch only)')
-    }
-
     environment {
-        REGISTRY_NAMESPACE = 'dungnt9'                       // change to your Docker Hub user
         IMAGE_TAG = "${env.GIT_COMMIT?.take(7) ?: env.BUILD_NUMBER}"   // immutable tag = commit SHA
         COMPOSE_PROJECT_NAME = "ticketrush-ci-${env.BUILD_NUMBER}"     // isolate parallel builds
     }
@@ -110,18 +105,20 @@ pipeline {
         }
 
         stage('Push images') {
-            when { allOf { branch 'main'; expression { params.PUSH_IMAGES } } }
+            when { branch 'main' }
             steps {
-                withCredentials([usernamePassword(credentialsId: 'registry-creds',
-                                                  usernameVariable: 'REG_USER', passwordVariable: 'REG_PASS')]) {
-                    sh '''
-                      echo "$REG_PASS" | docker login -u "$REG_USER" --password-stdin
-                      for img in booking-api frontend; do
-                        docker tag ticketrush/$img:$IMAGE_TAG $REGISTRY_NAMESPACE/ticketrush-$img:$IMAGE_TAG
-                        docker push $REGISTRY_NAMESPACE/ticketrush-$img:$IMAGE_TAG
-                      done
-                    '''
-                }
+                // A tag is written once: rebuilding the same commit must not replace a released image.
+                sh '''
+                  for img in booking-api frontend; do
+                    target="$REGISTRY/ticketrush/$img:$IMAGE_TAG"
+                    if docker manifest inspect --insecure "$target" >/dev/null 2>&1; then
+                      echo "$target already exists, kept"
+                      continue
+                    fi
+                    docker tag "ticketrush/$img:$IMAGE_TAG" "$target"
+                    docker push "$target"
+                  done
+                '''
             }
         }
     }

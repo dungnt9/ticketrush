@@ -18,6 +18,9 @@ jenkins:
           # Containers started by the pipeline run on the dind host, reachable as "docker".
           - key: PUBLISH_HOST
             value: docker
+          # Where the pipeline pushes images that passed every stage (infra/registry).
+          - key: REGISTRY
+            value: registry:5000
 
 unclassified:
   location:

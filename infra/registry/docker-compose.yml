@@ -1,0 +1,25 @@
+# Local image registry: Jenkins pushes scanned images, the kind nodes pull them.
+#   docker compose -f infra/registry/docker-compose.yml up -d
+# One registry, three addresses:
+#   localhost:5001  from the host, and in the Helm values (kind nodes: see scripts/kind-up.sh)
+#   registry:5000   from the Jenkins Docker daemon (network below)
+# No login, so it listens on this machine only. A shared registry needs TLS and accounts.
+name: ticketrush-registry
+
+services:
+  registry:
+    image: registry:3.0.0
+    container_name: ticketrush-registry
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5001:5000"
+    volumes:
+      - data:/var/lib/registry
+    networks: [registry]
+
+volumes:
+  data:
+
+networks:
+  registry:
+    name: ticketrush-registry

@@ -11,13 +11,14 @@ spec:
     - name: ticketrush.rules
       rules:
         - alert: BookingApiDown
-          expr: sum(up{namespace="{{ .Release.Namespace }}", service="booking-api"}) == 0
+          # absent(): also fires when no pod is left to scrape. sum(up) == 0 returns nothing then, so it stays silent.
+          expr: absent(up{namespace="{{ .Release.Namespace }}", service="booking-api"} == 1)
           for: 1m
           labels:
             severity: critical
           annotations:
             summary: "booking-api has no scrapeable pods"
-            description: "Prometheus cannot reach any booking-api pod for 1 minute."
+            description: "Prometheus has reached no booking-api pod for 1 minute."
         - alert: BookingApiHigh5xxRate
           expr: |
             sum(rate(http_requests_received_total{namespace="{{ .Release.Namespace }}", code=~"5.."}[5m]))

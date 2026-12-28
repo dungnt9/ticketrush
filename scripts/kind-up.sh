@@ -30,14 +30,25 @@ helm repo update metrics-server >/dev/null
 helm upgrade --install metrics-server metrics-server/metrics-server -n kube-system \
   --set 'args={--kubelet-insecure-tls}' --wait --timeout 5m
 
-step "4. Build images and load them into the cluster nodes (no registry needed)"
-# Same tag as values-kind.yaml, so a new machine also has the image that Helm and Argo CD ask for.
+step "4. Local registry, reachable from the cluster nodes as localhost:5001"
+docker compose -f infra/registry/docker-compose.yml up -d
+docker network connect kind ticketrush-registry 2>/dev/null || true    # already connected: fine
+# https://kind.sigs.k8s.io/docs/user/local-registry/ : inside a node "localhost" is the node itself,
+# so containerd is told to fetch localhost:5001 from the registry container.
+for node in $(kind get nodes --name "$CLUSTER"); do
+  echo '[host."http://ticketrush-registry:5000"]' | docker exec -i "$node" sh -c \
+    'mkdir -p /etc/containerd/certs.d/localhost:5001 && cat > /etc/containerd/certs.d/localhost:5001/hosts.toml'
+done
+until curl -fsS http://localhost:5001/v2/ >/dev/null 2>&1; do sleep 1; done
+# First start on a new machine: Jenkins has not pushed anything yet, so build the released tag here.
 VALUES=deploy/helm/ticketrush/values-kind.yaml
 TAG="$(grep -m1 'tag:' "$VALUES" | awk '{print $2}')"
 for app in booking-api frontend; do
-  docker image inspect "ticketrush/$app:$TAG" >/dev/null 2>&1 || docker build -t "ticketrush/$app:$TAG" "app/$app"
+  IMAGE="localhost:5001/ticketrush/$app:$TAG"
+  docker manifest inspect --insecure "$IMAGE" >/dev/null 2>&1 && continue
+  docker build -t "$IMAGE" "app/$app"
+  docker push "$IMAGE"
 done
-kind load docker-image "ticketrush/booking-api:$TAG" "ticketrush/frontend:$TAG" --name "$CLUSTER"
 
 step "5. Namespace + DB secret (generated, never stored in Git)"
 kubectl create namespace "$NS" --dry-run=client -o yaml | kubectl apply -f -
