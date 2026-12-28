@@ -109,15 +109,16 @@ kubectl -n ticketrush exec postgres-0 -c postgres -- psql -U ticketrush -d ticke
 - **RAM**: the host has 16 GB. ClinicUp needs ~6.5 GB and TicketRush ~6 GB: **run one lab at a time**. Docker Desktop can stay on if the kind cluster is stopped (`docker stop ticketrush-worker ticketrush-worker2 ticketrush-control-plane`; `docker start` brings it back).
 - Never touch `D:\VMs\clinicup` (its VMs are linked clones of `template`).
 
-**State: done and tested on 2026-12-27.** The 3 VMs exist in `D:\VMs\ticketrush-lab`, powered off, with the cluster and the app installed. K8s v1.38.0, containerd 2.2.1, Calico v3.33.1.
+**State: done and tested on 2026-12-27.** The VMs were deleted on 2026-12-28 to free the disk; rebuild them with `docs/setup/04-vmware-lab.md` (about 30 min). K8s v1.38.0, containerd 2.2.1, Calico v3.33.1.
 - How to run it, results and incidents: `docs/learn/M9-kubeadm-onprem.md`. Scripts: `infra/onprem/README.md`.
 - Limits: one control plane, one Postgres replica on node-local storage. Monitoring, Argo CD, Velero and HPA run on kind only.
 - `New-LabVms.ps1`, `bootstrap-cluster.sh` and `deploy-app.sh` were run again from zero (new VMs) on 2026-12-27; see 6.2.
 
 ### 6.2 Other open items
+- **Nothing of TicketRush is installed on the host since 2026-12-28** (kind cluster, VMs, Compose, Jenkins and images deleted on purpose). Rebuild with `docs/setup/`; Jenkins with `docs/learn/M1-docker-compose-jenkins.md`.
 - **Blank-machine test** (the repo must always be enough for a newcomer with nothing installed): done on 2026-12-27 from a clean clone. Steps 01-02: smoke test PASS. Step 03 on a new kind cluster: smoke test PASS, rollout 271 requests with 0 failed, Grafana and Prometheus up, Argo CD Synced/Healthy, data kept. Step 04 with new VMs, including the Ubuntu download: 28 min, smoke test PASS, rollout 332 requests with 0 failed; after a full stop and start the app was back in 49 s with its data. **Not tested:** installing the tools and VMware on an empty Windows. The kind node image, the build cache and the app images were already on the host, so a first run takes longer. To repeat, use another cluster name, other host ports and another `VmRoot`; run it when the ClinicUp lab is off (about 6 GB of RAM).
 - Jenkins: done. Trigger a build with POST `/job/ticketrush/job/main/buildWithParameters?PUSH_IMAGES=false` (plain `/build` returns 400). On slow internet, preload images into dind: `docker save <img> | docker exec -i jenkins-docker-1 docker load`.
-- Telegram alerts: done on 2026-12-28 on kind with a real database outage (`docs/setup/05-telegram-alerts.md`). The token is only in the cluster Secret; get it again from @BotFather, `/mybots`.
+- Telegram alerts: done on 2026-12-28 on kind with a real database outage (`docs/setup/05-telegram-alerts.md`). The bot still exists, but the cluster that held the token was deleted; get the token again from @BotFather, `/mybots`.
 - AWS `terraform apply`: on hold (cost).
 - Out of scope on purpose: section 9.
 
