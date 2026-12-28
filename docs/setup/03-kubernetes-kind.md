@@ -48,4 +48,4 @@ kind delete cluster --name ticketrush                                        # x
 ```
 Backup và chaos test: [M8](../learn/M8-backup-chaos.md).
 
-Tiếp: [04 VMware](04-vmware-lab.md) (nâng cao)
+Tiếp: [05 Cảnh báo Telegram](05-telegram-alerts.md) (tuỳ chọn), [04 VMware](04-vmware-lab.md) (nâng cao)

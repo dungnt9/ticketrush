@@ -39,7 +39,7 @@ alertmanager:
         memory: 32Mi
       limits:
         memory: 128Mi
-  # Telegram receiver is configured in alertmanager-telegram.yaml (optional, needs a bot token).
+  # Telegram receiver (optional): scripts/setup-telegram-alerts.sh
 
 grafana:
   # Pinned to the 12.4 line: Grafana 13.4 (chart default) never opened port 3000 on kind
