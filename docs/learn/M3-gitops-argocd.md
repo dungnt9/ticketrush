@@ -15,9 +15,12 @@ GitOps: **Git là nguồn sự thật duy nhất**. Một agent *trong* cluster 
  developer push code
         │
         ▼
- CI (Jenkins; hiện tại: scripts/release-kind.sh)
-   build image tag = commit SHA ──► registry (kind: `kind load`)
-   sửa tag trong deploy/helm/ticketrush/values-kind.yaml ──► git commit + push
+ CI: Jenkins (M1)
+   test + quét bảo mật ──► đẩy image, tag = commit SHA, vào registry localhost:5001
+        │
+        ▼
+ Release: scripts/release-kind.sh (người bấm)
+   chỉ nhận tag đã có trong registry ──► sửa tag trong values-kind.yaml ──► git commit + push
         │
         ▼
  Argo CD (trong cluster) poll Git ~3 phút
@@ -29,7 +32,12 @@ File quan trọng:
 |---|---|
 | `deploy/argocd/ticketrush-kind.yaml` | Application: repo, branch, path chart, values file, namespace đích |
 | `deploy/helm/ticketrush/values-kind.yaml` | giá trị riêng môi trường kind — **chỉ** file này đổi khi release |
-| `scripts/release-kind.sh` | mô phỏng bước CD của Jenkins |
+| `infra/registry/docker-compose.yml` | registry nội bộ: Jenkins đẩy vào, node kind kéo ra |
+| `scripts/release-kind.sh` | chọn image đã qua CI rồi commit tag. **Không build** |
+
+**Vì sao release không tự build?** Nếu build lại thì image chạy trong cụm không phải image Trivy đã quét, và cổng bảo mật của CI thành vô nghĩa. Build một lần, dùng đúng image đó ở mọi bước.
+
+**Vì sao Jenkins không tự commit tag?** Như vậy Jenkins không cần quyền ghi vào Git hay vào cụm, và người vẫn quyết định lúc nào release (continuous delivery).
 
 `syncPolicy.automated`:
 - `prune: true` — xoá khỏi Git thì Argo CD xoá khỏi cluster.

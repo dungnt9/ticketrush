@@ -60,33 +60,30 @@ PostgreSQL khoá dòng khi UPDATE. Request thứ 2 chờ, rồi thấy `status` 
 ## 4. Jenkins pipeline (`Jenkinsfile`)
 
 | Stage | Làm gì | Vì sao |
-| Unit tests | `dotnet test` (xUnit v3) trong container SDK | lỗi logic bị chặn trước khi build image |
 |---|---|---|
+| Unit tests | `dotnet test` (xUnit v3) trong container SDK | lỗi logic bị chặn trước khi build image |
 | Build images | `docker compose build` | build giống hệt local |
 | Trivy | quét CVE, fail nếu HIGH/CRITICAL đã có bản vá | chặn lỗ hổng sớm (shift-left) |
 | Integration test | dựng stack tạm + chạy smoke test | test hành vi thật, không mock |
-| Push | chỉ `main` + tham số `PUSH_IMAGES` | tag = commit SHA → rollback chính xác |
+| Push | chỉ nhánh `main`, sau khi mọi stage trước đều qua; đẩy vào registry nội bộ `infra/registry` | tag = commit SHA, tag đã có thì không ghi đè. Chỉ image trong registry này mới release được (M3) |
 | post always | `down -v`, lưu log | agent sạch cho build sau |
 
 **So với khoá học:** khoá học deploy bằng `cp` jar + `kill -9` + `nohup` trên server. Ở đây CI chỉ tạo **image bất biến**; việc deploy giao cho K8s/ArgoCD (M3).
-
-**Cần chuẩn bị (bạn tự làm — đây là bài tập):**
-1. Cài Jenkins (Docker hoặc VM như Bài 28 notebook), tạo agent có label `docker`.
-2. Credentials → `registry-creds` (Docker Hub access token, **không dùng mật khẩu**).
-3. Tạo Multibranch Pipeline trỏ tới repo GitHub.
 
 **Troubleshooting Jenkins:**
 | Lỗi | Nguyên nhân |
 |---|---|
 | `docker: permission denied ... docker.sock` | user `jenkins` chưa thuộc group `docker`: `sudo usermod -aG docker jenkins && sudo systemctl restart jenkins` |
 | `There are no nodes with the label 'docker'` | agent chưa gán label |
-| Stage Push bị skip | không phải branch `main` hoặc chưa tick `PUSH_IMAGES` — đúng thiết kế |
+| Stage Push bị skip | không phải branch `main` — đúng thiết kế |
+| `network ticketrush-registry declared as external, but could not be found` | chưa bật registry: `docker compose -f infra/registry/docker-compose.yml up -d` |
 
 
 ## 5. Jenkins chạy thật (2026-12-26): `infra/jenkins/`
 **Công cụ:** Jenkins 2.580.3 LTS (JDK 21) + Docker CLI 29.10.2 / compose 5.8.1, docker:29.10.2-dind. Plugin: configuration-as-code 2165.x, job-dsl 3775.x, workflow-aggregator 608.x, git 5.11.1 (70 plugin tính cả phụ thuộc). Không cần cài gì trên Windows ngoài Docker Desktop.
 
 ```bash
+docker compose -f infra/registry/docker-compose.yml up -d   # registry chứa image đã qua CI
 cp infra/jenkins/.env.example infra/jenkins/.env      # đặt mật khẩu admin (file bị git-ignore)
 docker compose -f infra/jenkins/docker-compose.yml up -d --build
 # mở http://localhost:8081, đăng nhập bằng user/mật khẩu trong .env
@@ -114,6 +111,7 @@ Smoke test trong CI gọi `http://$PUBLISH_HOST:8088`. Lý do: các container do
 | Triệu chứng | Lệnh | Nguyên nhân |
 |---|---|---|
 | Jenkins 503, log `Failed ConfigurationAsCode.init` | `docker logs jenkins-jenkins-1 \| grep -A6 Compilation` | lỗi cú pháp Job-DSL (ví dụ dùng `#` thay vì `//` cho comment Groovy) |
+| `up --build` dừng ở `additional privileges requested: pass "--allow=fs.read=..."` | — | buildx bake hỏi quyền đọc file mà terminal không trả lời được: `COMPOSE_BAKE=false docker compose -f infra/jenkins/docker-compose.yml build`, rồi `up -d` |
 | `Cannot connect to the Docker daemon` | `docker exec jenkins-jenkins-1 docker version` | container dind chưa chạy, hoặc thiếu cert ở `/certs/client` |
 | `docker run -v "$PWD":/x` thấy thư mục rỗng | — | daemon không cùng filesystem với workspace (xem phần thiết kế ở trên) |
 ## Tự luyện (không nhìn code)

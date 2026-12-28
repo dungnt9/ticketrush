@@ -70,8 +70,8 @@ Versions are listed in `docs/setup/`: kind v0.33.0 (K8s v1.37), Helm v4.3.3, Ter
 - Grafana: `kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80`
 
 **Release flow (GitOps):**
-1. Commit the code.
-2. Run `./scripts/release-kind.sh`. It builds images tagged with the short SHA, loads them into kind, writes the tag into `values-kind.yaml`, commits and pushes.
+1. Push the code to `main`. Jenkins tests and scans it, then pushes the images to the local registry (`infra/registry`, `localhost:5001`).
+2. Run `./scripts/release-kind.sh`. It takes the newest commit whose images are in the registry, writes the tag into `values-kind.yaml`, commits and pushes. It never builds.
 3. Argo CD deploys. To deploy immediately: `kubectl -n argocd annotate application ticketrush-kind argocd.argoproj.io/refresh=hard --overwrite`.
 4. **Never `helm upgrade` the app by hand**, because Argo CD owns it.
 
@@ -117,7 +117,7 @@ kubectl -n ticketrush exec postgres-0 -c postgres -- psql -U ticketrush -d ticke
 ### 6.2 Other open items
 - **Nothing of TicketRush is installed on the host since 2026-12-28** (kind cluster, VMs, Compose, Jenkins and images deleted on purpose). Rebuild with `docs/setup/`; Jenkins with `docs/learn/M1-docker-compose-jenkins.md`.
 - **Blank-machine test** (the repo must always be enough for a newcomer with nothing installed): done on 2026-12-27 from a clean clone. Steps 01-02: smoke test PASS. Step 03 on a new kind cluster: smoke test PASS, rollout 271 requests with 0 failed, Grafana and Prometheus up, Argo CD Synced/Healthy, data kept. Step 04 with new VMs, including the Ubuntu download: 28 min, smoke test PASS, rollout 332 requests with 0 failed; after a full stop and start the app was back in 49 s with its data. **Not tested:** installing the tools and VMware on an empty Windows. The kind node image, the build cache and the app images were already on the host, so a first run takes longer. To repeat, use another cluster name, other host ports and another `VmRoot`; run it when the ClinicUp lab is off (about 6 GB of RAM).
-- Jenkins: done. Trigger a build with POST `/job/ticketrush/job/main/buildWithParameters?PUSH_IMAGES=false` (plain `/build` returns 400). On slow internet, preload images into dind: `docker save <img> | docker exec -i jenkins-docker-1 docker load`.
+- Jenkins: done. Trigger a build with POST `/job/ticketrush/job/main/build`. On slow internet, preload images into dind: `docker save <img> | docker exec -i jenkins-docker-1 docker load`.
 - Telegram alerts: done on 2026-12-28 on kind with a real database outage (`docs/setup/05-telegram-alerts.md`). The bot still exists, but the cluster that held the token was deleted; get the token again from @BotFather, `/mybots`.
 - AWS `terraform apply`: on hold (cost).
 - Out of scope on purpose: section 9.
@@ -131,6 +131,8 @@ kubectl -n ticketrush exec postgres-0 -c postgres -- psql -U ticketrush -d ticke
 | Jenkins as CI | common in Vietnamese companies |
 | kind first, kubeadm later | fast feedback on a laptop; kubeadm teaches the internals |
 | Image tags = commit SHA, written to Git | immutable releases, rollback = `git revert` |
+| Release picks an image from the registry, never builds | the image that runs is the image CI scanned |
+| Jenkins does not write to Git or to the cluster | fewer credentials in CI; a person decides when to release |
 | `/readyz` checks the DB, `/healthz` checks nothing | liveness must not restart pods because a dependency is down |
 | Probe timeout 3 s, Postgres CPU request 500m | M4 cascading-failure incident |
 | Grafana pinned 12.4.18 | 13.4 never started on kind (M5 incident) |

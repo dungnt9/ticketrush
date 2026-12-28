@@ -99,7 +99,7 @@ Nguyên nhân: port 8090 của laptop chỉ map vào node control-plane, nhưng 
 | Trạng thái pod | Lệnh đầu tiên | Nguyên nhân hay gặp |
 |---|---|---|
 | `Pending` | `kubectl describe pod` → Events | thiếu CPU/RAM theo requests, PVC chưa bound |
-| `ImagePullBackOff` | `describe pod` | sai tag; trên kind quên `kind load docker-image` |
+| `ImagePullBackOff` | `describe pod` | sai tag; registry chưa chạy hoặc chưa có tag đó: `curl localhost:5001/v2/ticketrush/booking-api/tags/list` |
 | `CreateContainerConfigError` | `get events` | thiếu Secret/ConfigMap, lỗi securityContext |
 | `CrashLoopBackOff` | `kubectl logs <pod> --previous` | app lỗi khi start, sai biến môi trường |
 | `Running` nhưng `0/1 READY` | `describe pod` → Readiness probe failed | DB không kết nối được (sai password, NetworkPolicy chặn) |

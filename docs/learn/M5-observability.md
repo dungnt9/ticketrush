@@ -50,10 +50,12 @@ Mặc định `monitoring.enabled: false` vì nếu cluster chưa có CRD `Servi
 
 | Alert | Biểu thức (rút gọn) | `for` | Lý do |
 |---|---|---|---|
-| BookingApiDown | `sum(up{service="booking-api"}) == 0` | 1m | Không còn pod nào trả lời |
+| BookingApiDown | `absent(up{service="booking-api"} == 1)` | 1m | Không còn pod nào trả lời, kể cả khi không còn pod nào để scrape |
 | BookingApiHigh5xxRate | tỉ lệ 5xx / tổng > 5% | 2m | Người dùng gặp lỗi |
 | BookingApiHighLatencyP95 | `histogram_quantile(0.95, ...) > 0.8` | 5m | Lấy SLO 800ms từ load test M4 |
 | PostgresNotReady | `kube_statefulset_status_replicas_ready{statefulset="postgres"} < 1` | 1m | Không đặt vé được |
+
+**Bẫy `sum(up) == 0`:** luật cũ dùng biểu thức này. Khi mọi pod biến mất, Prometheus không còn series `up` nào, `sum()` trả về rỗng (không phải 0) nên cảnh báo **im lặng đúng lúc cần nhất**. `absent(...)` xử lý được cả hai trường hợp. Đã kiểm chứng bằng `promtool test rules` (2026-12-28): mất hết pod → luật cũ không báo, luật mới báo; hỏng 1 trong 2 pod → không báo.
 
 `for` giúp tránh báo động giả khi chỉ chập chờn vài giây. Alert đi qua các trạng thái `inactive` → `pending` (điều kiện đúng nhưng chưa đủ thời gian `for`) → `firing`.
 

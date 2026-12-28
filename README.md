@@ -18,10 +18,10 @@ The app is intentionally small. The project is about **building, shipping, scali
 | Real-world requirement | How TicketRush addresses it |
 |---|---|
 | A seat must never be sold twice under heavy concurrency | Atomic conditional `UPDATE` in PostgreSQL; verified by a 50-parallel-request test |
-| Traffic grows ×50 when sales open | HPA 2→6 pods under a k6 flash-sale test: 234 req/s, p95 384 ms, 0 errors |
+| Traffic grows ×20 when sales open | HPA 2→6 pods under a k6 flash-sale test: 234 req/s, p95 384 ms, 0 errors |
 | Deploys must not drop requests | Readiness probes + RollingUpdate + PDB, verified under live traffic |
 | Infrastructure must be reproducible | Terraform: VPC (3 AZ), EKS, RDS, ECR, budget alert — [infra/terraform](infra/terraform) |
-| Vulnerable images must not reach production | Trivy gate in Jenkins |
+| Vulnerable images must not reach production | Trivy gate in Jenkins; a release can only pick images that passed it |
 | Operators must know before customers complain | Prometheus (ServiceMonitor) → Grafana dashboard-as-code → Alertmanager (M5) |
 
 ## Architecture (kind lab: Kubernetes + GitOps + monitoring + backup)
@@ -66,7 +66,7 @@ Real incidents hit while building this, and how they were diagnosed: [M2](docs/l
 **Operations:** [post-mortems](docs/postmortems/README.md) (cascading readiness failure, dead-node traffic, database SPOF) and [runbooks](docs/runbooks/) (restore from backup, node down). Learning notes per milestone: [docs/learn/](docs/learn/).
 
 ## GitOps with Argo CD
-[deploy/argocd/ticketrush-kind.yaml](deploy/argocd/ticketrush-kind.yaml) keeps the cluster identical to `main`. A release only changes image tags in `values-kind.yaml`; rollback is `git revert`. Tested: self-heal of manual drift, release via commit, rollback via revert.
+[deploy/argocd/ticketrush-kind.yaml](deploy/argocd/ticketrush-kind.yaml) keeps the cluster identical to `main`. A release ([release-kind.sh](scripts/release-kind.sh)) never builds: it picks an image that Jenkins pushed and changes its tag in `values-kind.yaml`; rollback is `git revert`. Tested: self-heal of manual drift, release via commit, rollback via revert.
 
 **Tool versions and full setup: [docs/setup](docs/setup/README.md).**
 
@@ -79,7 +79,7 @@ Real incidents hit while building this, and how they were diagnosed: [M2](docs/l
 | `GET /metrics` | Prometheus metrics (internal) |
 
 ## CI/CD
-[Jenkinsfile](Jenkinsfile): build images → Trivy scan (fail on fixable HIGH/CRITICAL) → spin up the stack and run the concurrency test → push images tagged with the commit SHA (main only).
+[Jenkinsfile](Jenkinsfile): lint, secret scan and IaC scan → unit tests → build → Trivy scan (fails on fixable HIGH/CRITICAL) → concurrency test on the real stack → push to the registry, tagged with the commit SHA (main only).
 
 ## Repository layout
 ```
