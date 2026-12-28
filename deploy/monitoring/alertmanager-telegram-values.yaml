@@ -23,4 +23,11 @@ alertmanager:
           - bot_token_file: /etc/alertmanager/secrets/alertmanager-telegram/bot-token
             chat_id: 0          # replaced by the script in a temp copy
             parse_mode: HTML
+            # Short text that fits a phone screen; the default template prints every label.
+            message: |-
+              {{ range .Alerts -}}
+              {{ if eq .Status "firing" }}🔴 LỖI{{ else }}🟢 HẾT LỖI{{ end }}: <b>{{ .Labels.alertname }}</b> ({{ .Labels.severity }})
+              {{ .Annotations.summary }}
+              {{ if eq .Status "firing" }}{{ .Annotations.description }}{{ end }}
+              {{ end }}
             send_resolved: true

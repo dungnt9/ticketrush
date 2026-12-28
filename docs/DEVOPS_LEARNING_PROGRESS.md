@@ -29,7 +29,7 @@ Quy tắc:
 | HPA + metrics-server | TESTED (2026-12-26) | scale 2 → 6 dưới tải; scaleDown chậm theo behavior | Chưa |
 | Load test k6 + tinh chỉnh | TESTED (2026-12-26) | p95 2,34s → 384ms; 0% lỗi; 200/200 ghế, không bán trùng | Chưa |
 | Observability stack (kube-prometheus-stack, ServiceMonitor, PrometheusRule, dashboard) | TESTED (2026-12-26) | tắt Postgres → `PostgresNotReady` firing sau ~1m40s, có trong Alertmanager; dashboard nạp từ ConfigMap | Chưa |
-| Alertmanager → Telegram | Tuỳ chọn (cần bot token); Loki: bỏ có chủ ý | — | Chưa |
+| Alertmanager → Telegram (Loki: bỏ có chủ ý) | TESTED (2026-12-28) | tắt Postgres → tin Telegram sau ~2,5 phút (`docs/setup/05-telegram-alerts.md`) | Chưa |
 | Terraform (VPC, EKS, RDS, ECR, Budget, S3 state) | IMPLEMENTED — `validate` PASS, **chưa apply** | `terraform validate` 2 stack | Chưa |
 | DevSecOps nâng cao (SonarQube, Sealed/External Secrets, cosign) | ANALYZED | — | Chưa |
 | Velero backup/restore (DR test xoá namespace) | TESTED (2026-12-26) | RTO 39 s, dữ liệu đánh dấu quay lại, smoke PASS | Chưa |

@@ -11,7 +11,7 @@ Không cần cài thêm gì trên Windows. Mọi thứ chạy trong cluster kind
 
 ## 1. Bức tranh tổng thể
 ```
-booking-api /metrics ──scrape 15s──> Prometheus ──rule──> Alertmanager ──> (Telegram: chưa cấu hình)
+booking-api /metrics ──scrape 15s──> Prometheus ──rule──> Alertmanager ──> Telegram (tuỳ chọn)
 kube-state-metrics (trạng thái K8s) ─┘      │
 node-exporter (CPU/RAM node) ────────┘      └──> Grafana (dashboard "TicketRush")
 ```
@@ -67,13 +67,13 @@ Mặc định `monitoring.enabled: false` vì nếu cluster chưa có CRD `Servi
 | Ảnh hưởng tới người dùng khi DB tắt | `POST /api/seats/1/reserve` | `502`: `/readyz` fail nên API pod bị rút khỏi Service. Đúng thiết kế |
 | Phục hồi | scale lại 1, bật selfHeal | `/api/events` 200, alert tự hết, Argo `Synced Healthy` |
 | Dashboard | Grafana `/api/search?query=TicketRush` | `uid: ticketrush`, datasource query `success` |
+| **Cảnh báo tới Telegram** (2026-12-28) | [hướng dẫn](../setup/05-telegram-alerts.md) mục 3 | DB tắt 19:18:49 → Alertmanager có `PostgresNotReady` sau 115 s → tin Telegram lúc 19:21 (thêm `group_wait: 30s`). **PASS** |
 
 Vì sao phải tắt selfHeal khi test: Argo CD sẽ thấy `replicas=0` khác Git và kéo về 1 ngay. Bản thân self-heal cũng là một lớp tự phục hồi.
 
 Mở Grafana: `kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80`, vào http://localhost:3000. Mật khẩu lấy bằng `kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d`.
 
 ## 5. Chưa làm (nói thật khi phỏng vấn)
-- **Alertmanager → Telegram:** cần bot token (tạo bằng @BotFather) và chat id. Token phải để trong Secret, rồi dùng `alertmanager.config` + `telegram_configs.bot_token_file`. Hiện alert mới dừng ở Alertmanager.
 - **Log tập trung (Loki):** chưa cài. Hiện phải xem log bằng `kubectl logs`.
 - Grafana không có PVC: chỉnh sửa dashboard trên UI sẽ mất khi pod restart. Đây là chủ ý, vì dashboard là code trong Git.
 
@@ -93,6 +93,13 @@ Mở Grafana: `kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
    - Bài học: **ghim phiên bản** mọi thành phần; bản major mới chưa chắc hợp với môi trường nhỏ.
 2. **Đổi strategy sang `Recreate` bị lỗi** `spec.strategy.rollingUpdate: Forbidden`. Server-side apply giữ lại trường cũ. Sửa bằng cách xoá Deployment để Helm tạo lại (Grafana không có dữ liệu cần giữ).
 3. **Helm release kẹt `pending-upgrade`** sau khi dừng lệnh `--wait` giữa chừng. Sửa bằng `helm rollback monitoring 1` rồi upgrade lại.
+4. **Tắt DB để thử cảnh báo nhưng DB tự bật lại** (2026-12-28), dù đã đặt `selfHeal: false`.
+   - Nguyên nhân: `main` có commit mới mà cụm chưa đồng bộ. `selfHeal: false` chỉ chặn việc sửa lệch trên cùng một commit; gặp commit mới, Argo CD vẫn tự đồng bộ và đưa `replicas` về 1.
+   - Khắc phục: tạm bỏ hẳn `syncPolicy.automated`, thử xong `kubectl apply -f deploy/argocd/ticketrush-kind.yaml`.
+5. **Kết nối tới `api.telegram.org` thỉnh thoảng bị ngắt** (2026-12-28). IPv6 bị `Connection was reset`; IPv4 có lần hết giờ chờ. Script dùng `curl -4` và tự thử lại.
+6. **Grafana chiếm gần 5 CPU, `2/3 Running`** (2026-12-28), khoảng 30 phút sau khi bật lại cụm; lệnh `helm upgrade --wait` đứng chờ.
+   - Đã thấy: `kubectl top pods -n monitoring` cho 4981m; log có `failed to fetch initial list`, `Post-timeout activity`; máy đang 100 % CPU và còn 1,6 GB RAM.
+   - Khắc phục: `kubectl -n monitoring delete pod -l app.kubernetes.io/name=grafana`. Pod mới `3/3` sau 35 giây. Dashboard không mất vì nằm trong Git. Nguyên nhân gốc: chưa xác định.
 
 ## 7. Middle DevOps cần nắm
 - Phân biệt metrics, logs, traces. Biết RED (Rate, Errors, Duration) cho service và USE (Utilization, Saturation, Errors) cho tài nguyên.
@@ -105,4 +112,4 @@ Mở Grafana: `kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
 1. Viết thêm alert `BookingApiNoReadyPods` dùng `kube_deployment_status_replicas_ready`. Thử bằng cách scale về 0.
 2. Thêm panel "HPA replicas" (`kube_horizontalpodautoscaler_status_current_replicas`).
 3. Chạy lại `loadtest/flash-sale.js`, xem dashboard và kiểm tra p95 có khớp số k6 báo không.
-4. Cấu hình Telegram receiver với token trong Secret, rồi tắt DB và nhận tin nhắn trên điện thoại.
+4. Tạo bot Telegram của bạn, tắt DB và nhận tin trên điện thoại: [hướng dẫn](../setup/05-telegram-alerts.md).

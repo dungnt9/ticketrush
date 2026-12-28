@@ -94,7 +94,7 @@ kubectl -n ticketrush exec postgres-0 -c postgres -- psql -U ticketrush -d ticke
 | M2 | Kubernetes + Helm on kind | Done | zero-downtime 256/0, NetworkPolicy, PDB, PVC |
 | M3 | Argo CD GitOps | Done | self-heal, release, rollback by `git revert` |
 | M4 | HPA + k6 load test | Done | p95 2.34 s → 384 ms, 234 req/s |
-| M5 | Prometheus/Grafana/Alertmanager | Mostly done | DB down → alert in ~1m40s. **Telegram pending** (needs a bot token: `scripts/setup-telegram-alerts.sh`). Loki not done |
+| M5 | Prometheus/Grafana/Alertmanager | Done except Loki | DB down → alert in ~1m40s. Telegram message in ~2.5 min (2026-12-28). Loki left out on purpose |
 | M6 | Terraform AWS (VPC, EKS, RDS, ECR, Budget) | Code validated, **not applied** | on hold (cost) |
 | M7 | DevSecOps | Mostly done | Trivy 78 → 0 CVEs, gitleaks, read-only root FS, .NET 10 LTS. Not done: SonarQube, Sealed Secrets |
 | M8 | Velero DR, chaos, runbooks, post-mortems | Done | RTO 39 s; node-down 22/50 → 1/~300 errors; DB SPOF documented |
@@ -117,7 +117,7 @@ kubectl -n ticketrush exec postgres-0 -c postgres -- psql -U ticketrush -d ticke
 ### 6.2 Other open items
 - **Blank-machine test** (the repo must always be enough for a newcomer with nothing installed): done on 2026-12-27 from a clean clone. Steps 01-02: smoke test PASS. Step 03 on a new kind cluster: smoke test PASS, rollout 271 requests with 0 failed, Grafana and Prometheus up, Argo CD Synced/Healthy, data kept. Step 04 with new VMs, including the Ubuntu download: 28 min, smoke test PASS, rollout 332 requests with 0 failed; after a full stop and start the app was back in 49 s with its data. **Not tested:** installing the tools and VMware on an empty Windows. The kind node image, the build cache and the app images were already on the host, so a first run takes longer. To repeat, use another cluster name, other host ports and another `VmRoot`; run it when the ClinicUp lab is off (about 6 GB of RAM).
 - Jenkins: done. Trigger a build with POST `/job/ticketrush/job/main/buildWithParameters?PUSH_IMAGES=false` (plain `/build` returns 400). On slow internet, preload images into dind: `docker save <img> | docker exec -i jenkins-docker-1 docker load`.
-- Telegram alerts: bot `@ticketrush_k8s_alerts_bot` exists and `scripts/setup-telegram-alerts.sh` sent a real test message (2026-12-28, cluster calls stubbed). **Not run:** the script against the kind cluster and a real alert (`docs/setup/05-telegram-alerts.md` section 3). The token is not in Git; get it again from @BotFather, `/mybots`.
+- Telegram alerts: done on 2026-12-28 on kind with a real database outage (`docs/setup/05-telegram-alerts.md`). The token is only in the cluster Secret; get it again from @BotFather, `/mybots`.
 - AWS `terraform apply`: on hold (cost).
 - Out of scope on purpose: section 9.
 
@@ -173,6 +173,5 @@ Rule: the stack must stay proportional to the business. TicketRush is 1 API, 1 S
 | Kafka / Redis / queue | atomic SQL `UPDATE` already guarantees no double booking at 234 req/s; a queue would add failure modes, not fix one |
 | CloudNativePG / DB replication in-cluster | the DB single-node risk is documented; the cloud answer is RDS Multi-AZ (already in Terraform) |
 | cosign / Kyverno | single registry, single team; image scanning already gates the pipeline |
-| Telegram alerts | optional: Alertmanager already proves the alert path. Script kept in `scripts/`, needs a bot token |
 
 **Tests:** `app/booking-api.Tests` (xUnit v3, `WebApplicationFactory`, fake repository): 200/409/400, 50 concurrent requests → 1 winner, liveness vs readiness, /metrics. Run with `docker run --rm -v "$PWD/app":/src -w /src mcr.microsoft.com/dotnet/sdk:10.0-alpine dotnet test --project booking-api.Tests`. The real SQL guarantee is still checked by the integration test.
