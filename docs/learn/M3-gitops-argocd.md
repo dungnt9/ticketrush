@@ -39,7 +39,7 @@ File quan trọng:
 | Test | Cách làm | Kết quả |
 |---|---|---|
 | Self-heal | `kubectl scale deploy/booking-api --replicas=5` | sau ~10s Argo CD đưa về 2 |
-| Release qua Git | `bash scripts/release-kind.sh` | cluster chạy image `eafe4bf`, revision Argo = commit `4db16c6`, smoke test PASS |
+| Release qua Git | `bash scripts/release-kind.sh` | cluster chạy image `eafe4bf`, revision Argo = commit `4db16c6` (mã cũ: lịch sử Git đã gộp lại ngày 2026-12-27, commit này không còn trên GitHub), smoke test PASS |
 | Rollback | `git revert HEAD && git push` | cluster về image `local`; lịch sử Argo có 3 revision |
 | Tiếp quản từ Helm | `helm uninstall` rồi tạo Application | PVC cũ được gắn lại, dữ liệu còn |
 
