@@ -2,7 +2,7 @@
 
 Goals, working rules, current state and next steps. Update it in the same commit as any change of state.
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-28_
 
 ## 1. Goal and owner
 - **Owner:** Full-stack developer (.NET + React) moving into DevOps/Cloud.

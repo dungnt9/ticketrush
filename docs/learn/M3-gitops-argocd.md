@@ -49,6 +49,8 @@ File quan trọng:
 | Self-heal | `kubectl scale deploy/booking-api --replicas=5` | sau ~10s Argo CD đưa về 2 |
 | Release qua Git | `bash scripts/release-kind.sh` | cluster chạy image `eafe4bf`, revision Argo = commit `4db16c6` (mã cũ: lịch sử Git đã gộp lại ngày 2026-12-27, commit này không còn trên GitHub), smoke test PASS |
 | Rollback | `git revert HEAD && git push` | cluster về image `local`; lịch sử Argo có 3 revision |
+| **Từ CI tới cụm** (2026-12-28) | Jenkins xanh trên `main` → `bash scripts/release-kind.sh` | Argo CD `Synced Healthy` sau 61 s. Digest của 6 pod trùng digest Jenkins đã đẩy (`d4abdf5b…`, `b8ee48ff…`); smoke PASS; rollout 400 request, 0 lỗi |
+| Tag chưa qua CI | `bash scripts/release-kind.sh deadbee` | bị từ chối, Git không đổi |
 | Tiếp quản từ Helm | `helm uninstall` rồi tạo Application | PVC cũ được gắn lại, dữ liệu còn |
 
 Xem lịch sử deploy:

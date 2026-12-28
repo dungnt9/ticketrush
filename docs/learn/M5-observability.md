@@ -66,6 +66,7 @@ Mặc định `monitoring.enabled: false` vì nếu cluster chưa có CRD `Servi
 | Metric nghiệp vụ | `sum(ticketrush_reservations_total)` | 7477 |
 | Rule nạp đúng | `/api/v1/rules` | 4 rule `health: ok` |
 | **Tắt DB → alert** | tắt selfHeal Argo CD, `kubectl scale sts postgres --replicas=0` | Tắt lúc 11:11:17 UTC → `activeAt` 11:11:57 (40s, gồm scrape + evaluation) → **firing sau ~1m40s** (cộng `for: 1m`). Có trong Alertmanager (`:9093/api/v2/alerts`). **PASS (< 2 phút)** |
+| **Mất hết pod API** (2026-12-28) | tắt auto-sync, `kubectl scale deploy/booking-api --replicas=0` | `BookingApiDown` pending sau 54 s, sau đó firing và có trong Alertmanager. Cùng lúc, biểu thức cũ trả về rỗng. **PASS** |
 | Ảnh hưởng tới người dùng khi DB tắt | `POST /api/seats/1/reserve` | `502`: `/readyz` fail nên API pod bị rút khỏi Service. Đúng thiết kế |
 | Phục hồi | scale lại 1, bật selfHeal | `/api/events` 200, alert tự hết, Argo `Synced Healthy` |
 | Dashboard | Grafana `/api/search?query=TicketRush` | `uid: ticketrush`, datasource query `success` |

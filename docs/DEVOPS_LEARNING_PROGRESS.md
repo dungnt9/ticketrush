@@ -35,8 +35,11 @@ Quy tắc:
 | Velero backup/restore (DR test xoá namespace) | TESTED (2026-12-26) | RTO 39 s, dữ liệu đánh dấu quay lại, smoke PASS | Chưa |
 | Chaos test (tắt node) + retry ingress/nginx | TESTED (2026-12-26) | 22/50 lỗi → 1/~300; node Postgres: 100 % lỗi (SPOF, đã ghi lại) | Chưa |
 | Runbook + post-mortem | IMPLEMENTED | `docs/runbooks/`, `docs/postmortems/` (3 bài) | Chưa |
+| CI nối CD: Jenkins → registry → `release-kind.sh` → Argo CD | TESTED (2026-12-28) | Jenkins `main` #2 SUCCESS; digest đang chạy = digest CI đã quét | Chưa |
 
 ## Nhật ký sự cố thật trong quá trình làm
+- **2026-12-28 — Image đang chạy không phải image đã quét:** script release cũ tự build lại. Sửa: chỉ release image có trong registry của CI (`docs/learn/M3`).
+- **2026-12-28 — `BookingApiDown` im lặng khi mất hết pod:** `sum(up) == 0` trả về rỗng khi không còn target. Sửa: `absent(... == 1)` (`docs/learn/M5`).
 - **2026-12-25 — Port 8080 bị chiếm:** smoke test FAIL ở bước `events API`. `curl localhost:8080/api/events` trả về HTML của container `portfolio` khác. Điều tra: `docker ps --format '{{.Names}} {{.Ports}}' | grep 8080` → `portfolio 0.0.0.0:8080->80/tcp`. Khắc phục: host port cấu hình qua `FRONTEND_PORT` (mặc định 8088). Bài học: không hardcode host port; test phải kiểm tra nội dung trả về chứ không chỉ HTTP 200.
 - **2026-12-25 — K8s `CreateContainerConfigError`:** `runAsNonRoot` + `USER app` (tên, không phải UID số) → kubelet không xác minh được. Sửa Dockerfile → `USER 1654`. Chi tiết: `docs/learn/M2-kubernetes.md` mục 6.
 - **2026-12-25 — Ingress không truy cập được (`000`):** controller bị xếp lên worker, không phải node có port mapping. Sửa: patch nodeSelector `ingress-ready=true` (đã đưa vào `scripts/kind-up.sh`).

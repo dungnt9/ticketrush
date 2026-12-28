@@ -32,7 +32,14 @@ helm uninstall ticketrush -n ticketrush      # Argo CD tiếp quản; dữ liệ
 kubectl apply -f deploy/argocd/ticketrush-kind.yaml
 kubectl -n argocd get application -w          # chờ Synced, Healthy
 ```
-Argo CD đọc nhánh `main` của `github.com/dungnt9/ticketrush`. Muốn tự release: fork, sửa `repoURL` trong `deploy/argocd/ticketrush-kind.yaml`.
+Argo CD đọc nhánh `main` của `github.com/dungnt9/ticketrush`. Muốn tự release: fork, sửa `repoURL` trong `deploy/argocd/ticketrush-kind.yaml` và `remote` trong `infra/jenkins/casc.yaml`.
+
+### Release phiên bản mới (tuỳ chọn, cần Jenkins)
+1. Bật Jenkins: [M1 mục 5](../learn/M1-docker-compose-jenkins.md). Push code lên `main` của fork, chờ build xanh.
+2. Chạy `bash scripts/release-kind.sh`. Script chỉ chọn image đã qua CI, ghi tag vào Git; Argo CD deploy.
+3. Quay lại bản cũ: `git revert HEAD && git push`.
+
+Máy 16 GB: chờ build xong thì `docker compose -f infra/jenkins/docker-compose.yml stop` để trả RAM.
 
 ## 4. Mở giao diện
 | Trang | Lệnh | Địa chỉ | Mật khẩu (user `admin`) |
@@ -45,6 +52,7 @@ Argo CD đọc nhánh `main` của `github.com/dungnt9/ticketrush`. Muốn tự 
 docker stop ticketrush-worker ticketrush-worker2 ticketrush-control-plane    # trả RAM, giữ dữ liệu
 docker start ticketrush-control-plane ticketrush-worker ticketrush-worker2   # chạy tiếp
 kind delete cluster --name ticketrush                                        # xoá hẳn
+docker compose -f infra/registry/docker-compose.yml down -v                  # xoá registry
 ```
 Backup và chaos test: [M8](../learn/M8-backup-chaos.md).
 
