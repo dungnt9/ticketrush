@@ -18,7 +18,7 @@ The app is intentionally small. The project is about **building, shipping, scali
 | Real-world requirement | How TicketRush addresses it |
 |---|---|
 | A seat must never be sold twice under heavy concurrency | Atomic conditional `UPDATE` in PostgreSQL; verified by a 50-parallel-request test |
-| Traffic grows ×20 when sales open | HPA 2→6 pods under a k6 flash-sale test: 234 req/s, p95 384 ms, 0 errors |
+| Traffic grows ×20 when sales open | HPA 2→6 pods under a k6 flash-sale test: 234 req/s, p95 384 ms, 0 errors ([all runs, including a failed one](docs/learn/M4-autoscaling-loadtest.md)) |
 | Deploys must not drop requests | Readiness probes + RollingUpdate + PDB, verified under live traffic |
 | Infrastructure must be reproducible | Terraform: VPC (3 AZ), EKS, RDS, ECR, budget alert — [infra/terraform](infra/terraform) |
 | Vulnerable images must not reach production | Trivy gate in Jenkins; a release can only pick images that passed it |
@@ -56,6 +56,7 @@ kind delete cluster --name ticketrush   # teardown
 | Scenario | Result |
 |---|---|
 | 50 concurrent buyers, one seat | 1 success, 49 rejected (409) |
+| 55,817 seats sold in 3 load tests | every sale matches one database row, none sold twice |
 | Rolling restart under continuous traffic | 256 requests, 0 failures |
 | Frontend pod connects directly to Postgres | blocked by NetworkPolicy |
 | Delete the Postgres pod | data preserved (PVC) |

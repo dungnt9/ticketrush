@@ -53,7 +53,7 @@ export default function () {
     return
   }
 
-  const eventList = events.json()
+  const eventList = events.json().filter(e => e.name.startsWith('Load test')) // leave the demo events alone
   const eventId = eventList[Math.floor(Math.random() * eventList.length)].id
   const seats = http.get(`${BASE_URL}/api/events/${eventId}/seats`, { tags: { name: 'seats' } })
   if (!check(seats, { 'seats 200': r => r.status === 200 })) {

@@ -1,0 +1,166 @@
+time="2026-12-28T22:17:38+07:00" level=warning msg="Insufficient VUs, reached 300 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=flash_sale
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59854->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59856->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59857->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59858->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59855->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59859->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59863->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59864->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59865->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59866->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59867->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59868->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59869->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59871->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:06+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59870->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59872->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59873->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59874->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59875->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59876->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59877->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59878->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59879->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59880->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59881->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59882->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59883->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59884->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59885->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59886->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59887->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59888->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59889->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59890->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59891->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59892->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59893->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59894->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59895->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59896->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59897->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59898->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59899->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59900->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59901->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59902->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59903->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59904->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59905->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59906->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59907->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59908->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:07+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59909->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59910->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59911->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59912->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59914->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59913->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59916->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59915->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59917->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59918->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59920->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59919->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59921->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59922->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59923->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59924->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59925->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59926->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59927->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59928->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59929->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59930->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59931->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:59932->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58897->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58896->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58898->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58900->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58901->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58902->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58903->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58899->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58904->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58905->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58906->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58907->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58908->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58909->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58910->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58911->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58912->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58914->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58913->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58915->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58916->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58917->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58919->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58918->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58921->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58920->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:18:38+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:58922->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:19:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:61656->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:19:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:61657->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:19:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:61658->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:19:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:61659->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:19:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:61661->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-28T22:19:08+07:00" level=warning msg="Request Failed" error="Get \"http://ticketrush.localtest.me:8090/api/events\": read tcp 127.0.0.1:61660->127.0.0.1:8090: wsarecv: An existing connection was forcibly closed by the remote host."
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:events}
+    ✗ 'p(95)<800' p(95)=2.69s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.21%
+
+    reserve_sold_ms
+    ✗ 'p(95)<800' p(95)=2.77s
+
+    seats_sold
+    ✓ 'count>0' count=16536
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 50077  185.466214/s
+    checks_succeeded...: 99.78% 49968 out of 50077
+    checks_failed......: 0.21%  109 out of 50077
+
+    ✗ events 200
+      ↳  99% — ✓ 16656 / ✗ 109
+    ✓ seats 200
+    ✓ reserve 200 or 409
+
+    CUSTOM
+    reserve_sold_ms................: avg=822.7ms  min=3.06ms  med=476.77ms max=12.97s p(90)=2.03s p(95)=2.77s
+    reserve_sold_out_ms............: avg=1.42s    min=3.14ms  med=826.73ms max=13.13s p(90)=3.34s p(95)=4.89s
+    seats_conflict.................: 120    0.444434/s
+    seats_sold.....................: 16536  61.243072/s
+
+    HTTP
+    http_req_duration..............: avg=796.81ms min=1.05ms  med=300.17ms max=33.27s p(90)=1.83s p(95)=2.66s
+      { expected_response:true }...: avg=733.07ms min=1.05ms  med=298.12ms max=33.27s p(90)=1.8s  p(95)=2.6s 
+      { name:events }..............: avg=885.34ms min=1.05ms  med=176.57ms max=33.27s p(90)=1.58s p(95)=2.69s
+    http_req_failed................: 0.21%  109 out of 50077
+    http_reqs......................: 50077  185.466214/s
+
+    EXECUTION
+    dropped_iterations.............: 4534   16.792216/s
+    iteration_duration.............: avg=2.38s    min=10.33ms med=1.44s    max=40.82s p(90)=5.25s p(95)=7.75s
+    iterations.....................: 16765  62.091201/s
+    vus............................: 0      min=0            max=300
+    vus_max........................: 300    min=50           max=300
+
+    NETWORK
+    data_received..................: 365 MB 1.4 MB/s
+    data_sent......................: 6.4 MB 24 kB/s
+
+
+
+time="2026-12-28T22:21:08+07:00" level=error msg="thresholds on metrics 'http_req_duration{name:events}, reserve_sold_ms' have been crossed"
+Seats sold: API said 16536, database has 16536

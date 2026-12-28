@@ -11,7 +11,6 @@ _Last updated: 2026-12-27_
   - what it is, why it is needed, how it works;
   - how to verify it;
   - troubleshooting;
-  - interview points;
   - exercises.
 - **Product:** TicketRush, a flash-sale ticket booking app.
   - Stack: .NET 10 API, React (Vite) frontend, PostgreSQL.
@@ -150,7 +149,7 @@ kubectl -n ticketrush exec postgres-0 -c postgres -- psql -U ticketrush -d ticke
 - Evidence: `loadtest/results/`
 
 ## 9. Scope: what is in, what is deliberately out (review 2026-12-26)
-Rule: the stack must stay proportional to the business. TicketRush is 1 API, 1 SPA and 1 database. Every tool below answers a concrete problem of this app; anything that does not is left out on purpose. Being able to say *why not* is part of the interview story.
+Rule: the stack must stay proportional to the business. TicketRush is 1 API, 1 SPA and 1 database. Every tool below answers a concrete problem of this app; anything that does not is left out on purpose.
 
 **Kept: each solves a real problem here**
 | Tool | Problem it solves in TicketRush |
@@ -166,7 +165,7 @@ Rule: the stack must stay proportional to the business. TicketRush is 1 API, 1 S
 | Terraform | AWS design as code, validated, not applied because of its cost |
 | kubeadm on VMware | the on-prem, prod-like environment (real nodes and networking) that kind only simulates |
 
-**Deliberately not used (and the answer if asked)**
+**Deliberately not used**
 | Not used | Why |
 |---|---|
 | Loki / ELK | 3 services: `kubectl logs` plus Prometheus metrics are enough. Add log aggregation when there are more services than people can tail |

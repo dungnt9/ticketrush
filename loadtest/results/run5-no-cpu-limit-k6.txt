@@ -1,0 +1,55 @@
+time="2026-12-28T22:38:15+07:00" level=warning msg="Insufficient VUs, reached 300 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=flash_sale
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:events}
+    ✓ 'p(95)<800' p(95)=581.72ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+    reserve_sold_ms
+    ✓ 'p(95)<800' p(95)=589.96ms
+
+    seats_sold
+    ✓ 'count>0' count=19626
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 63000   233.332094/s
+    checks_succeeded...: 100.00% 63000 out of 63000
+    checks_failed......: 0.00%   0 out of 63000
+
+    ✓ events 200
+    ✓ seats 200
+    ✓ reserve 200 or 409
+
+    CUSTOM
+    reserve_sold_ms................: avg=87.15ms  min=2.27ms  med=6.62ms   max=4.79s p(90)=217.41ms p(95)=589.96ms
+    reserve_sold_out_ms............: avg=300.8ms  min=2.94ms  med=135.26ms max=2.9s  p(90)=813.31ms p(95)=1.11s   
+    seats_conflict.................: 1374   5.088862/s
+    seats_sold.....................: 19626  72.688503/s
+
+    HTTP
+    http_req_duration..............: avg=94.73ms  min=520.8µs med=5.44ms   max=4.79s p(90)=281.62ms p(95)=611.45ms
+      { expected_response:true }...: avg=94.73ms  min=520.8µs med=5.44ms   max=4.79s p(90)=281.62ms p(95)=611.45ms
+      { name:events }..............: avg=92.49ms  min=520.8µs med=4.16ms   max=3.89s p(90)=246.49ms p(95)=581.72ms
+    http_req_failed................: 0.00%  0 out of 63000
+    http_reqs......................: 63000  233.332094/s
+
+    EXECUTION
+    dropped_iterations.............: 299    1.107402/s
+    iteration_duration.............: avg=286.53ms min=8.62ms  med=17.72ms  max=7.22s p(90)=1.04s    p(95)=1.95s   
+    iterations.....................: 21000  77.777365/s
+    vus............................: 0      min=0          max=286
+    vus_max........................: 300    min=50         max=300
+
+    NETWORK
+    data_received..................: 466 MB 1.7 MB/s
+    data_sent......................: 8.1 MB 30 kB/s
+
+
+
+Seats sold: API said 19626, database has 19626

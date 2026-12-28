@@ -75,7 +75,7 @@ Vì sao phải tắt selfHeal khi test: Argo CD sẽ thấy `replicas=0` khác G
 
 Mở Grafana: `kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80`, vào http://localhost:3000. Mật khẩu lấy bằng `kubectl -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d`.
 
-## 5. Chưa làm (nói thật khi phỏng vấn)
+## 5. Chưa làm
 - **Log tập trung (Loki):** chưa cài. Hiện phải xem log bằng `kubectl logs`.
 - Grafana không có PVC: chỉnh sửa dashboard trên UI sẽ mất khi pod restart. Đây là chủ ý, vì dashboard là code trong Git.
 
@@ -113,5 +113,5 @@ Mở Grafana: `kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
 ## Tự luyện
 1. Viết thêm alert `BookingApiNoReadyPods` dùng `kube_deployment_status_replicas_ready`. Thử bằng cách scale về 0.
 2. Thêm panel "HPA replicas" (`kube_horizontalpodautoscaler_status_current_replicas`).
-3. Chạy lại `loadtest/flash-sale.js`, xem dashboard và kiểm tra p95 có khớp số k6 báo không.
+3. Chạy lại `scripts/load-test.sh`, xem dashboard và kiểm tra p95 có khớp số k6 báo không.
 4. Tạo bot Telegram của bạn, tắt DB và nhận tin trên điện thoại: [hướng dẫn](../setup/05-telegram-alerts.md).

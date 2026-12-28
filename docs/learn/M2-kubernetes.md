@@ -75,7 +75,7 @@ kubectl -n ticketrush get secret ticketrush-db -o jsonpath='{.data.POSTGRES_PASS
 | Dữ liệu bền | xoá `postgres-0`, đọc lại ghế 1 | `1|RESERVED|buyer1` |
 | Bảo trì node | `kubectl drain ticketrush-worker2` | pod dời sang worker, API vẫn 200 |
 
-## 6. Sự cố thật gặp phải khi làm (đọc kỹ — đây là "kinh nghiệm" để kể khi phỏng vấn)
+## 6. Sự cố thật gặp phải khi làm
 
 **Sự cố 1 — `CreateContainerConfigError`**
 ```bash

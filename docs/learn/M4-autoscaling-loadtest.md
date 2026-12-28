@@ -10,7 +10,7 @@
 Chạy lại:
 ```bash
 bash scripts/watch-hpa.sh 330 > loadtest/results/hpa.csv &   # ghi số pod mỗi 10s
-k6 run loadtest/flash-sale.js                                 # ~4,5 phút
+bash scripts/load-test.sh                                     # ~4,5 phút: thêm 20.000 ghế, chạy k6, đối chiếu với DB, dọn dẹp
 ```
 
 ## 1. HPA hoạt động thế nào
@@ -26,7 +26,7 @@ kubelet (cAdvisor) ──► metrics-server ──► Metrics API ──► HPA 
 
 ## 2. Kịch bản load test (`loadtest/flash-sale.js`)
 - Executor `ramping-arrival-rate`: k6 bắn **số request/giây cố định**, không chờ server trả lời — giống người dùng thật. (Ngược lại, executor theo số VU sẽ tự giảm tải khi server chậm → che giấu vấn đề.)
-- 5 → 100 iteration/s trong 30s, giữ 3 phút, rồi giảm. Mỗi iteration = 3 request (xem sự kiện, xem sơ đồ ghế, đặt ghế ngẫu nhiên).
+- 5 → 100 iteration/s trong 30s, giữ 3 phút, rồi giảm. Mỗi iteration = 3 request (xem sự kiện, xem sơ đồ ghế, đặt một ghế còn trống).
 - **409 là kết quả nghiệp vụ hợp lệ**, không phải lỗi: `http.setResponseCallback(http.expectedStatuses(200, 409))`.
 - Ngưỡng: lỗi thật < 1%, p95 < 800ms.
 
@@ -46,6 +46,24 @@ kubelet (cAdvisor) ──► metrics-server ──► Metrics API ──► HPA 
 Dữ liệu thô: `loadtest/results/run1-baseline-*`, `run2-tuned-*` (k6 summary JSON, log, CSV HPA).
 
 **Tính đúng đắn dưới tải:** cả 2 lần đều bán **đúng 200/200 ghế**, ~20.000 lần tranh chấp đều trả 409 — không bán trùng.
+
+### Đo lại với vé bán thật (2026-12-28)
+Run 1 và 2 chỉ có 200 ghế: hết vé sau vài giây, nên gần như mọi lần đặt sau đó là 409. Con số 328 ms chủ yếu đo việc **báo hết vé**, không đo việc **mua được vé** (ghi xuống đĩa). Bản mới có 20.000 ghế, đo riêng hai loại, rồi so số vé k6 đếm được với số dòng trong DB.
+
+| Chỉ số | Run 3 | Run 4 | Run 5 (Postgres không giới hạn CPU) |
+|---|---|---|---|
+| Vé bán: API trả 200 / dòng trong DB | 16.536 / 16.536 | 19.655 / 19.655 | 19.626 / 19.626 |
+| p95 mua được vé | **2,77 s** ❌ | **80 ms** ✅ | **590 ms** ✅ |
+| Request lỗi | 0,21% (109) | 0% | 0% |
+| Request/s | 185 | 236 | 233 |
+
+- **Không bán trùng:** 55.817 vé trong 3 lượt, khớp từng vé.
+- **Độ trễ dao động rất lớn** vì cụm, k6 và một lab Kubernetes khác chạy chung laptop. Chạy lại kịch bản cũ cùng ngày: p95 334 ms, khớp Run 2. Đừng lấy một lượt đẹp nhất làm kết luận.
+- **Postgres chờ gì khi bán vé?** Lấy mẫu `pg_stat_activity`: 104/163 lần là ghi WAL (`WALSync`, `WALWrite`). Mỗi vé là một lần ghi chắc chắn xuống đĩa, nên tốc độ đĩa là giới hạn tiếp theo, không phải thiếu index (truy vấn danh sách 18 ms). Không tắt `synchronous_commit`: sập máy sẽ mất vé đã bán.
+- **Giả thuyết sai:** thấy Postgres bị bóp CPU (`nr_throttled`), thử bỏ `limits.cpu`. Run 5 không nhanh hơn Run 4, nên giữ nguyên cấu hình.
+- **Lỗi của chính bài test:** lượt thử đầu lệch 5 vé. Không phải bán trùng: k6 mua cả ghế của sự kiện demo, còn câu đếm thì không tính. Đã sửa.
+
+Dữ liệu thô: `loadtest/results/run3-*`, `run4-*`, `run5-*`.
 
 ## 4. Điều tra Run 1 — lỗi dây chuyền (cascading failure)
 Triệu chứng: số pod Ready tụt từ 6 xuống 3 giữa test, p95 vọt lên 2s.
@@ -70,7 +88,7 @@ Database **không chết** — chỉ chậm — nhưng probe quá nhạy khiến
 | Cache danh sách sự kiện 2s | `Data/CachedEventRepository.cs` (decorator) | endpoint gọi nhiều nhất chạy câu `COUNT` mỗi lần; số ghế trống trễ 2s chấp nhận được. Đặt ghế **không** cache |
 | `maxPoolSize: 15` | `values.yaml` | 15 × 6 pod = 90 < `max_connections` 100 của Postgres. Với 20 thì 6 pod cần 120 kết nối → lỗi `too many clients` |
 
-## 6. Giới hạn của phép đo (nói rõ khi phỏng vấn)
+## 6. Giới hạn của phép đo
 - k6 và cluster **chạy chung 1 laptop** → con số tuyệt đối không đại diện production; giá trị nằm ở **so sánh trước/sau** và cách điều tra.
 - Một Postgres duy nhất là giới hạn tiếp theo. Hướng mở rộng: read replica cho truy vấn đọc, Redis cho cache dùng chung giữa các pod (cache hiện tại là in-memory **mỗi pod**), hàng đợi cho đặt chỗ.
 - Còn cảnh báo `connection refused` khi pod mới khởi động: app chưa mở cổng. Có thể thêm `startupProbe` để readiness không chạy trước khi app sẵn sàng.
