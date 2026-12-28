@@ -4,14 +4,14 @@
 bookingApi:
   image:
     repository: localhost:5001/ticketrush/booking-api
-    tag: 4cef100
+    tag: 42af972
   hpa:
     enabled: true    # metrics-server is installed by scripts/kind-up.sh
 
 frontend:
   image:
     repository: localhost:5001/ticketrush/frontend
-    tag: 4cef100
+    tag: 42af972
 
 monitoring:
   enabled: true
