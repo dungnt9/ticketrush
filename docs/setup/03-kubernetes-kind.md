@@ -30,18 +30,34 @@ kubectl apply -n argocd --server-side --force-conflicts \
 kubectl -n argocd rollout status deploy/argocd-server --timeout=600s
 helm uninstall ticketrush -n ticketrush      # Argo CD tiếp quản; dữ liệu và mật khẩu DB giữ nguyên
 kubectl apply -f deploy/argocd/ticketrush-kind.yaml
-kubectl -n argocd get application -w          # chờ Synced, Healthy
+kubectl -n argocd get application -w          # chờ Synced, Healthy rồi bấm Ctrl+C
 ```
-Argo CD đọc nhánh `main` của `github.com/dungnt9/ticketrush`. Muốn tự release: fork, sửa `repoURL` trong `deploy/argocd/ticketrush-kind.yaml` và `remote` trong `infra/jenkins/casc.yaml`.
+Argo CD đọc nhánh `main` của `github.com/dungnt9/ticketrush`. Chỉ xem và học thì dừng ở đây là đủ.
 
 ### Release phiên bản mới (tuỳ chọn, cần Jenkins)
-1. Bật Jenkins: [M1 mục 5](../learn/M1-docker-compose-jenkins.md). Push code lên `main` của fork, chờ build xanh.
-2. Chạy `bash scripts/release-kind.sh`. Script chỉ chọn image đã qua CI, ghi tag vào Git; Argo CD deploy.
-3. Quay lại bản cũ: `git revert HEAD && git push`.
+Release là một commit, nên bạn cần quyền push vào repo.
+
+1. Khai báo tên cho Git (một lần trên máy mới):
+   ```bash
+   git config --global user.name "Tên bạn"
+   git config --global user.email "email@cua-ban"
+   ```
+2. **Không phải chủ repo:** bấm **Fork** trên GitHub, rồi thay `TEN_BAN` và chạy:
+   ```bash
+   git remote set-url origin https://github.com/TEN_BAN/ticketrush.git
+   sed -i 's#github.com/dungnt9/#github.com/TEN_BAN/#' deploy/argocd/ticketrush-kind.yaml infra/jenkins/casc.yaml
+   git commit -am "Use my fork" && git push        # lần đầu: đăng nhập GitHub trên trình duyệt
+   kubectl apply -f deploy/argocd/ticketrush-kind.yaml
+   ```
+3. Bật Jenkins: [M1 mục 5](../learn/M1-docker-compose-jenkins.md). Mở job `ticketrush`, chờ build `main` xanh.
+4. Chạy `bash scripts/release-kind.sh`. Script chỉ chọn image đã qua CI, ghi tag vào Git; Argo CD deploy sau khoảng 3 phút.
+5. Quay lại bản cũ, khi commit mới nhất là commit release: `git revert --no-edit HEAD && git push`.
 
 Máy 16 GB: chờ build xong thì `docker compose -f infra/jenkins/docker-compose.yml stop` để trả RAM.
 
 ## 4. Mở giao diện
+Lệnh `port-forward` phải chạy suốt lúc xem: mỗi lệnh một cửa sổ Git Bash, tắt bằng Ctrl+C. Argo CD dùng chứng chỉ tự ký, nên trình duyệt cảnh báo: chọn **Advanced → Proceed**.
+
 | Trang | Lệnh | Địa chỉ | Mật khẩu (user `admin`) |
 |---|---|---|---|
 | Argo CD | `kubectl -n argocd port-forward svc/argocd-server 8082:443` | https://localhost:8082 | `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' \| base64 -d` |

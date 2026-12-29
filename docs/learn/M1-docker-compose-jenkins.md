@@ -84,7 +84,8 @@ PostgreSQL khoá dòng khi UPDATE. Request thứ 2 chờ, rồi thấy `status` 
 
 ```bash
 docker compose -f infra/registry/docker-compose.yml up -d   # registry chứa image đã qua CI
-cp infra/jenkins/.env.example infra/jenkins/.env      # đặt mật khẩu admin (file bị git-ignore)
+cp infra/jenkins/.env.example infra/jenkins/.env
+notepad infra/jenkins/.env                                  # đặt mật khẩu admin (file bị git-ignore)
 docker compose -f infra/jenkins/docker-compose.yml up -d --build
 # mở http://localhost:8081, đăng nhập bằng user/mật khẩu trong .env
 ```
