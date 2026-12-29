@@ -1,5 +1,22 @@
 # 01 — Cài công cụ
 
+## 0. Máy có đủ cấu hình không?
+Chưa cần cài gì. Mở **PowerShell**, dán cả khối (chỉ đọc thông tin, không thay đổi máy):
+```powershell
+$c = Get-CimInstance Win32_ComputerSystem; $p = Get-CimInstance Win32_Processor | Select-Object -First 1
+[pscustomobject]@{
+  'Windows (can 11)'         = (Get-CimInstance Win32_OperatingSystem).Caption
+  'RAM GB (can 16)'          = [math]::Round($c.TotalPhysicalMemory / 1GB)
+  'Luong CPU (can 4)'        = $c.NumberOfLogicalProcessors
+  'O C trong GB (can 60)'    = [math]::Floor((Get-PSDrive C).Free / 1GB)
+  'Ao hoa bat (can True)'    = $c.HypervisorPresent -or $p.VirtualizationFirmwareEnabled
+  'winget (can True)'        = [bool](Get-Command winget -ErrorAction SilentlyContinue)
+} | Format-List
+```
+- RAM 8 GB: chỉ làm được tới bước 02.
+- Ảo hoá `False`: làm mục 1. `True`: bỏ qua mục 1.
+- winget `False`: mở Microsoft Store, cài hoặc cập nhật **App Installer**.
+
 ## 1. Bật ảo hoá
 Mở **Task Manager → Performance → CPU**. Dòng **Virtualization** phải là `Enabled`.
 Nếu `Disabled`: khởi động lại, vào BIOS (thường F2 hoặc Del), bật *Intel VT-x* hoặc *AMD SVM*.
@@ -38,8 +55,10 @@ Mở **Git Bash** mới (terminal cũ chưa nhận công cụ vừa cài):
 ```bash
 git clone https://github.com/dungnt9/ticketrush.git
 cd ticketrush
-bash scripts/check-tools.sh      # phải in READY
+bash scripts/check-tools.sh      # kiểm tra công cụ, RAM, ổ đĩa, cổng; phải in READY
 ```
+Dòng `MISSING`: phải cài. Dòng `WARN`: vẫn chạy được, nhưng đọc gợi ý bên cạnh. Dòng `optional`: cài khi học tới.
+
 Từ đây mọi lệnh chạy trong Git Bash, tại thư mục `ticketrush`, trừ chỗ ghi PowerShell.
 
 Tiếp: [02 Docker Compose](02-docker-compose.md)
