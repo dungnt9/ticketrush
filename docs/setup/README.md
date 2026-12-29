@@ -14,4 +14,15 @@ Dành cho máy Windows 11 chưa có gì. Làm theo thứ tự; dừng ở bướ
 
 **Không cần:** tài khoản AWS (bài M6 chỉ đọc và `validate`), .NET SDK, Node.js, PostgreSQL. Tất cả build trong container.
 
+## Phần nào đã chạy thử
+| Phần | Tình trạng |
+|---|---|
+| 01 Cài công cụ | **Chưa thử trên Windows trắng.** Mới chạy `check-tools.sh` trên máy đã cài sẵn |
+| 02 Docker Compose | Đạt, từ bản clone mới (2026-12-29) |
+| 03 Kubernetes, monitoring, Argo CD, Jenkins, release | Đạt, bằng repo gốc |
+| 03 Release từ bản fork | **Chưa thử trọn** với tài khoản GitHub khác; mới thử lệnh sửa địa chỉ repo |
+| 03 Quay lại bản cũ bằng `git revert` | Đạt với luồng release cũ; chưa chạy lại từ khi image lấy từ registry |
+| 04 VMware, 05 Telegram | Đạt trước khi đổi luồng release; chưa chạy lại sau đó |
+| M6 AWS | Mới `validate`, **chưa `apply`** |
+
 Bị lỗi: xem [Lỗi hay gặp](troubleshooting.md). Cài xong: học theo [docs/learn](../learn/README.md).
